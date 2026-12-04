@@ -1,167 +1,99 @@
-# 飛牛牧場探險（WebAR）
+# 松入心扉｜飛牛牧場探險
 
-## 檔案結構
+結合 GPS 定位與 WebAR 的親子導覽遊戲。玩家跟著小導遊「米米」走進苗栗通霄飛牛牧場，到各個園區解開六個 AR 關卡，賺取飛牛幣佈置自己的小窩、收集動植物圖鑑、和好友互相拜訪聊天，還能兌換牧場的 DIY 體驗與折價券。
 
-```
-index.html                主遊戲（照 PSD 設計稿做的完整介面）
-levels/
-  level1-rabbit.html      第一關 兔兔找找看（兔寶寶的家）
-  level2-lamb.html        第二關 小羊餵奶站（綿羊區）
-  level3-milking.html     第三關 牛媽媽擠ㄋㄟㄋㄟ（乳牛媽媽的家）
-  level4-duck.html        第四關 鴨鴨過橋音樂會（水域生態區）
-  level5-poop.html        第五關 牛糞變黃金（乳牛生態區）
-  level6-butterfly.html   第六關 蝴蝶攝影師（蝴蝶生態園區）
-js/store.js               存檔：飛牛幣、過關紀錄、家具、小窩…（全站共用，會自動同步到帳號）
-js/cloud.js               ★ 帳號（註冊／登入）、雲端存檔、好友、折價券核銷
-js/firebase-config.js     ★ Firebase 設定（沒填 = 本機測試模式）
-js/vendor/                Firebase、QR code 產生器、QR 掃描（jsQR），都放在專案裡不用另外下載
-assets/src/               頭像框、頭像、小窩房間的向量原始檔（SVG），美術可以直接改
-staff.html                ★ 服務人員核銷頁（掃 QR／輸入代碼 → 確認兌換）
-firestore.rules           Firestore 安全規則（設定 Firebase 時貼上）
-js/app.js                 主遊戲程式（各畫面、步數、掃描辨識、地圖）
-js/points.js              ★ 六關 GPS 座標、觸發範圍、在地圖上的位置（導航與關卡共用）
-js/data.js                ★ 遊戲內容設定：關卡說明、商品價格、圖鑑、優惠券、DIY、米米台詞
-js/ui-boxes.js            PSD 素材在設計稿上的位置（自動產生，不要手改）
-css/app.css               主遊戲樣式
-assets/ui/                從 PSD 拆出來的介面素材（webp）
-js/ar-common.js           關卡共用：GPS、相機、提示、音效、過關發幣
-js/farm-models.js         多關共用的模型：乳牛（3D）、牛奶桶、牛糞、黑水虻幼蟲、肥料袋
-css/level.css             關卡共用樣式
-models/                   3D 模型（都已壓縮到 1 MB 以內）
-  rabbit.glb              第一關兔子
-  lamb.glb                第二關小羊（咩寶）
-  cow.glb                 第三、五關乳牛
-  butterfly-purple/orange/white.glb  第六關三種蝴蝶（同一個模型換顏色）
-  mimi.glb、chicken.glb   米米、雞官腔（目前關卡還沒用到）
-```
+🔗 **線上遊玩：** <https://tiffany00417-maker.github.io/songru-xinfei/>（建議用手機開啟）
 
-## 主遊戲介面
+<p>
+  <img src="docs/screenshots/home.webp" width="200" alt="主畫面">
+  <img src="docs/screenshots/levels.webp" width="200" alt="關卡地圖">
+  <img src="docs/screenshots/room.webp" width="200" alt="小窩">
+  <img src="docs/screenshots/chat.webp" width="200" alt="好友聊天">
+</p>
 
-畫面依照 PSD（1242×2688）等比例縮放，素材位置和設計稿一致。
+## 功能
 
-| 地方 | 內容 |
+| | |
 |---|---|
-| 進入畫面 | 點「開始遊戲」→ 沒登入會到「登入／註冊」畫面（也可以先當訪客玩） |
-| 登入／註冊 | **用 Google 帳號登入**（免費、不用記密碼），或按下方「先當訪客玩」（進度只存在這支手機）。第一次登入就等於註冊，接著取暱稱。新帳號從 200 飛牛幣、關卡都還沒玩開始。進度（飛牛幣、買的東西、小窩、過關、圖鑑、好友、簽到）自動存在帳號，離開再回來、換手機都還在 |
-| 每日簽到 | 主畫面右上的日曆。每天第一次進主畫面自動跳出（註冊完也會馬上跳出第 1 天）。7 天一輪：50、80、100、120、150、200、300（`data.js` 的 `checkin.rewards`），漏簽不歸零 |
-| 主畫面（下方星星） | 米米（點她會換一句話）、計步：每走滿 100 步跳出「+300 飛牛幣」領取視窗、右上日曆＝每日簽到、右下指南針開地圖 |
-| 劍：關卡 | 六關路線圖。還沒玩的關卡是白色虛線圓圈，過關後才變彩色並打勾。第一次過關 +500 飛牛幣；已過的關卡可以再玩，但不會再拿到飛牛幣 |
-| 手：手作 | 四種 DIY，完成指定關卡解鎖折價碼 |
-| 商店 | 服飾／家具兩個分頁，上方有小分類：服飾（全部／帽子／衣服／配件）、家具（全部／擺飾／牆壁／地板）。牆壁 5 種（乳牛斑點、牧場草原、紅色牛舍木板、鮮奶瓶、飛牛格紋）、地板 4 種（青草地、乾草堆、乳牛斑紋、牛奶屋磁磚），每個 1000 飛牛幣，買了可以換到小窩（小窩編輯時下方的「🎨 牆壁地板」也能換）。壁紙地板的圖案畫在 `app.js` 的 `ROOM_STYLES`，商品在 `data.js` |
-| 房子：小窩 | Bondee 風格：房間（牆壁＋地板）用程式即時畫，壁紙和地板會照牆面、地面的方向貼上。地板 8×8 格、每面牆 8×6 格。家具腳下的格子會亮：綠色可以放、紅色表示重疊。四個箭頭照房間方向一次走一格（按住一直走），也可以拖曳（自動對齊格子）；**牆上的家具（窗簾、畫框、告示牌）會斜成牆面的方向，貼在牆上**；「轉向」：地上的家具換面向、牆上的家具換到另一面牆；按綠色 ✓ 才算擺好。地毯會平鋪在地上。好友來看小窩也會看到你的壁紙和地板 |
-| 右上選單 ☰ | 好友、圖鑑（照 PSD「改」圖層的註記） |
-| 好友 | 好友頁上方有自己的好友 ID（可以複製傳給朋友）。輸入朋友的 ID 加好友後，**雙方的好友名單都會出現對方**。點「看小窩」逛好友的小窩（看得到家具、壁紙和地板）。`data.js` 的 `demoFriends` 是兩位示範好友（展示用） |
-| 聊天 | 好友頁右下角的聊天按鈕（有新訊息會出現紅色數字）→ 選好友 → 對話，訊息即時出現。下面有常用句和表情可以一點就送（`data.js` 的 `chatQuick`、`chatStickers`）。為了小朋友的安全：一則最多 60 字，不能傳電話、網址、Email、LINE ID，`chatBlock` 裡的字會變成＊。示範好友會自動回話 |
-| 圖鑑 | 左邊兩個分頁：動物（8 種）、植物（木棉、薰衣草、牧草、馬利筋、油桐花）。右下掃描＝在牧場拍照，影像辨識（MobileNet）猜猜看，猜不出來可以自己選；點圖鑑裡的項目也可以直接拍照收集。新收集 +100 飛牛幣。植物種類請牧場確認，改 `data.js` 的 `dex` |
-| 左上頭像 | 個人資料：改名字、換頭像底色與頭像框（重新畫成清楚的向量圖，原始檔在 `assets/src/`）、三張優惠券、登入／登出 |
-| 折價券兌換 | 玩家不能自己按使用。有登入時券上會有 QR code＋代碼：服務人員用手機相機掃 QR（會打開 `staff.html` 並帶入代碼）或在 `staff.html` 輸入代碼 → 按「確認兌換」→ 玩家手機自動顯示「已兌換」。訪客或本機模式另有備用方式：服務人員在玩家手機輸入密碼（`data.js` 的 `config.staffPin`，預設 `2580`，上線前請改） |
+| **六個 AR 關卡** | 兔兔找找看、小羊餵奶站、牛媽媽擠ㄋㄟㄋㄟ、鴨鴨過橋音樂會、牛糞變黃金、蝴蝶攝影師。走到園區範圍內關卡會自動開啟，第一次過關可得 500 飛牛幣 |
+| **地圖導航** | 手繪園區地圖顯示玩家位置、目標方向與距離，支援指南針 |
+| **計步與每日簽到** | 每走 100 步可領 300 飛牛幣；7 天一輪的簽到獎勵 |
+| **商店** | 服飾（帽子／衣服／配件）與家具（擺飾／牆壁／地板），服飾可以讓米米穿上 |
+| **小窩** | 等角視角的房間，家具依格子擺放，可移動、轉向、縮放；牆面家具會貼合牆的方向，可更換牛主題壁紙與地板 |
+| **好友與聊天** | 用好友 ID 互加好友、拜訪對方的小窩、即時聊天（含常用句與表情，並過濾電話、網址等個人資訊） |
+| **圖鑑** | 動物／植物兩類，現場拍照後以影像辨識協助判斷並收進圖鑑 |
+| **手作 DIY 與折價券** | 過關解鎖牧場 DIY 體驗與優惠券；兌換時出示 QR code 或代碼，由服務人員在 `staff.html` 核銷 |
+| **帳號** | Google 帳號登入，遊戲進度存在雲端，換手機也能接著玩；也可以先用訪客身分遊玩 |
 
-## 帳號與雲端存檔（設定 Firebase）
+<p>
+  <img src="docs/screenshots/login.webp" width="160" alt="登入">
+  <img src="docs/screenshots/place.webp" width="160" alt="擺放家具">
+  <img src="docs/screenshots/shop.webp" width="160" alt="商店">
+  <img src="docs/screenshots/dex.webp" width="160" alt="圖鑑">
+</p>
 
-### 兩種模式
-- **本機測試模式**（現在的狀態）：`js/firebase-config.js` 沒填。註冊、登入、加好友、逛小窩、QR 兌換都能用，但帳號只存在「這一支手機的這個瀏覽器」。可以在同一支手機註冊兩個帳號互加好友來測試；`staff.html` 也要在同一個瀏覽器開（密碼 = `staffPin`）。
-- **Firebase 模式**：填好設定後自動啟用。帳號存在雲端，換手機、清瀏覽器、從主畫面圖示開都拿得回進度，好友和兌換也是真的跨手機。Firebase 免費方案就夠用。
+## 使用技術
 
-### 設定步驟（大約 20 分鐘）
-1. 到 <https://console.firebase.google.com> 用 Google 帳號登入 →「新增專案」（名稱例如 `songru-xinfei`，Google Analytics 可以關掉）
-2. 左邊「建構 → Authentication」→ 開始使用 →「登入方式」→ 只要開啟 **Google**（支援電子郵件選你自己的 Gmail）。不用開電話登入（簡訊要付費）
-3. 「建構 → Firestore Database」→ 建立資料庫 → 位置選 `asia-east1`（台灣）→ 正式版模式
-4. Firestore 的「規則」分頁 → 把專案裡 `firestore.rules` 整份貼上 →「發布」（好友和聊天的安全規則也在裡面：只有那兩個好友看得到彼此的訊息）
-5. 專案設定（齒輪）→「一般」→「你的應用程式」按 `</>`（網頁）→ 取個名字 → 把 `firebaseConfig` 裡的 `apiKey`、`authDomain`、`projectId`、`storageBucket`、`messagingSenderId`、`appId` 貼到 `js/firebase-config.js`
-6. **建立服務人員帳號**：服務人員用自己（或牧場）的 Google 帳號在遊戲裡登入一次 → Firebase 主控台「Authentication → 使用者」複製那個帳號的「使用者 UID」→ Firestore 新增集合 `staff`，文件 ID 貼上 UID（隨便加一個欄位，例如 `name: 服務台`）。之後服務人員在 `staff.html` 按「用 Google 帳號登入」就能核銷（第一次用不在名單裡的帳號登入，畫面也會顯示 UID 方便複製）
-7. 網站要放在 https 網址（例如 GitHub Pages）。Authentication →「設定」→「已授權網域」加上你的網域（例如 `xxx.github.io`），不然 Google 登入會失敗
+- HTML／CSS／JavaScript（不需要編譯，可直接部署在 GitHub Pages）
+- [A-Frame](https://aframe.io/) — AR 關卡的 3D 場景與模型
+- [Firebase](https://firebase.google.com/) Authentication＋Cloud Firestore — 帳號、存檔、好友、聊天、折價券
+- TensorFlow.js MobileNet — 圖鑑拍照辨識
+- [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator)、[jsQR](https://github.com/cozmo/jsQR) — 折價券 QR code 產生與掃描
 
-### 好友 ID 為什麼別人加不到？
-- **本機測試模式**（還沒設定 Firebase）：帳號只存在「這一支手機的這個瀏覽器」，所以別的手機一定找不到你的好友 ID。可以在同一支手機註冊兩個帳號（登出再用另一個 Gmail 登入）測試加好友和聊天
-- **設定 Firebase 之後**：每個帳號的好友 ID 會存在雲端，任何手機輸入你的好友 ID 都加得到，聊天也會即時傳到對方手機
+## 專案結構
 
-### 登入小提醒
-- LINE、Facebook 內建瀏覽器不能用 Google 登入（Google 的規定），遊戲會提醒玩家改用 Safari／Chrome 開啟
-- 本機測試模式下，Google 登入是「輸入 Gmail 模擬」
-
-### 存檔怎麼同步
-- 每次存資料都會記時間，有變動 1.5 秒後自動上傳；離開頁面時也會上傳
-- 關卡頁（`levels/`）不用連雲端：過關存在手機上，回到主遊戲時發現手機比較新就會上傳
-- 登入時：雲端比較新 → 用雲端的；手機比較新（例如剛過關）→ 上傳手機的
-- 新帳號一律從頭開始，不會帶入訪客或其他帳號的進度
-- 登出會清掉手機上的進度，下一個人用同一支手機不會看到
-
-### 之前進度「一離開就不見」的原因
-原本只存在瀏覽器的 localStorage：iPhone「加入主畫面」打開和 Safari 打開是分開的兩份資料、LINE 內建瀏覽器關掉就清掉、Safari 7 天沒開會自動刪除、用不同網址（127.0.0.1 和 localhost、不同 Live Server 埠號）開也是不同的存檔。登入帳號後這些都不會再弄丟。
-
-### 導航（地圖＋自動開啟關卡）
-- 地圖上的**紅點**是玩家位置，淡紅色圈是 GPS 誤差範圍；紅色虛線連到目標關卡，下方顯示方向和距離
-- 目標預設是「最近的未完成關卡」；在關卡說明按「📍 帶我去」可以指定
-- 「🧭 指南針」打開後，紅色箭頭會指向真實方向（手機轉動會跟著轉）
-- 玩家走進某關的範圍（`radius` 公尺）時，會震動並跳出「你到了○○！第 N 關開啟了」，按「開始闖關」直接進關卡（不用再等 GPS）
-- 只要允許過定位，開著主遊戲任何畫面都會自動偵測
-- GPS 換算到手繪地圖：用六關（＋入口）的座標對應地圖上的位置計算，**座標越準、點越多，紅點越準**
-
-### 到牧場採集座標（一定要做）
-`js/points.js` 已填入 2026-12-03 用 Google 地圖採集的真實座標（判定半徑 30 公尺）。之後要微調可以用遊戲內建採集：
-1. 手機打開 `遊戲網址/?debug` → 地圖 → 右上「📍 採集」
-2. 走到第 1 關的位置，等「GPS 誤差」小於 10 公尺，按「第 1 關」
-3. 六關＋入口都做一次（採完那支手機會立刻套用，可以當場走走看）
-4. 按「匯出」→「複製」，把文字貼回 `js/points.js` 的 `POINTS`，上傳
-5. 視情況調整每關的 `radius`（觸發範圍，建議 25～35 公尺）
-
-### 在電腦上測導航
-網址加 `?debug` → 地圖 → **直接點地圖任一處**，紅點（標示「模擬」）就會移過去；點到關卡圖示附近會跳出「關卡開啟」。按「取消模擬」恢復真實 GPS。
-
-### 要改內容，改 `js/data.js` 就好
-價格、說明文字、解鎖條件、步數換幣比例、米米台詞、服務人員密碼、家具預設位置都在這裡。
-
-### 測試
-- 網址加 `?debug`：計步旁邊多「測試 +50 步」；按「出發！」會自動跳過 GPS
-- 開瀏覽器主控台：`FNDebug.coins(5000)` 加錢、`FNDebug.clear(3)` 假裝過第三關、`FNDebug.reset()` 清空這支手機上的進度（帳號裡的不會清）
-- 本機模式想清掉所有測試帳號：主控台輸入 `Object.keys(localStorage).filter(k=>k.startsWith('fnacct_')).forEach(k=>localStorage.removeItem(k))`
-- 計步需要手機（iPhone 第一次要點計步條允許「動作與方向」權限）；電腦上不會動
-- 圖鑑辨識第一次會從網路下載模型（約 14 MB），需要網路
-
-### 待確認（我先照常理填，之後再改）
-- [ ] 下方第二個「手」我做成「手作」（PSD 紅字註記）；第四個 PSD 上畫了圖鑑書，但我保留「商店」，圖鑑放在 ☰ 選單
-- [ ] 優惠券解鎖：入園折扣券一開始就有、餐廳折價券 3 關、免費鮮奶 6 關
-- [ ] DIY 解鎖：布丁第 2 關、雞蛋糕第 3 關、火鍋第 5 關、冰淇淋第 6 關
-- [ ] 經濟：第一次過關 500 幣、重玩 0 幣（每關 `levels/*.html` 的 `CONFIG.reward`）、每日簽到 50～300 幣、新玩家起始 200 幣（`js/store.js` 的 `START_COINS`）、每走 100 步領 300 幣（`data.js` 的 `stepsPerReward`／`coinsPerReward`）、圖鑑新動物 100 幣；商品 1100～2500 幣
-- [ ] 米米穿服飾的位置（`data.js` 的 `wearAt`）只是大概，需要美術對一下
-- [ ] 設定 Firebase（見下方），不然帳號只存在單一手機
-- [ ] 圖鑑的植物種類（`data.js` 的 `dex`）請牧場確認
-
-## 共用資料（給做介面的人）
-
-```html
-<script src="js/store.js"></script>
-<script>
-  Store.getCoins();        // 目前飛牛幣
-  Store.spendCoins(100);   // 扣幣，不夠會回傳 false
-  Store.isDone(3);         // 第三關是否完成
-  Store.getJSON('dex', {});            // 圖鑑，例如 {butterfly:["紋白蝶","樺斑蝶","大鳳蝶"]}
-  Store.setJSON('avatar', {animal:'squirrel', color:'#f08a24'});  // 存角色、配件等
-</script>
+```
+index.html              主遊戲
+staff.html              服務人員折價券核銷頁
+levels/                 六個 AR 關卡
+css/                    樣式
+js/
+  app.js                主遊戲（各畫面、小窩、好友聊天、圖鑑、地圖…）
+  data.js               遊戲內容設定：關卡、商品、圖鑑、優惠券、簽到獎勵、聊天常用句
+  points.js             六個關卡的 GPS 座標與觸發範圍
+  store.js              存檔（全站共用）
+  cloud.js              帳號、雲端同步、好友、聊天、折價券
+  firebase-config.js    Firebase 專案設定
+  ar-common.js          關卡共用功能（GPS、相機、過關）
+  farm-models.js        關卡共用 3D 模型
+  ui-boxes.js           設計稿素材座標
+  vendor/               第三方套件
+assets/ui/              介面素材
+assets/src/             頭像框、頭像、房間的 SVG 原始檔
+models/                 3D 模型（.glb）
+firestore.rules         Firestore 安全規則
+docs/screenshots/       截圖
 ```
 
-## 電腦測試
+## 在電腦上執行
 
-1. VS Code 用 Live Server 開啟 `index.html`
-2. 關卡網址後面加 `?skipgps` 可跳過 GPS，例如 `levels/level6-butterfly.html?skipgps`
-3. 滑鼠拖曳轉視角；`F` 或空白鍵 = 主要動作按鈕
-   - 第二關：`H` 加熱水、`C` 加冷水
-   - 第三關：`←` `→`（或 `A` `D`）左手、右手
-   - 第四關：`L` 聽旋律
+1. 用 VS Code 的 Live Server（或任何靜態伺服器）開啟 `index.html`
+2. 網址加上 `?debug` 會出現測試工具：計步旁的「測試 +50 步」、在地圖上點一下就能模擬位置；瀏覽器主控台可用 `FNDebug.coins(5000)`、`FNDebug.clear(3)`、`FNDebug.reset()`
+3. 關卡網址加上 `?skipgps` 可以跳過定位，例如 `levels/level6-butterfly.html?skipgps`；滑鼠拖曳轉視角，`F` 或空白鍵是主要動作
 
-## 換成 3D 模型
+> 還沒填 `js/firebase-config.js` 時，帳號、好友和聊天只會存在同一個瀏覽器裡，方便在電腦上測試。
 
-1. 模型要是 `.glb`。Meshy 匯出的檔案通常很大（幾十 MB），一定要先壓縮（減面＋縮小貼圖），每個最好 1 MB 左右
-2. 放進 `models/`，在關卡的 `<a-assets>` 加上：`<a-asset-item id="cowModel" src="../models/cow.glb"></a-asset-item>`
-3. 找到 `makeCow()` 這類函式，照第一關 `makeRabbit()` 的寫法換成 `gltf-model`，再調整 `scale` 和高度
+## 設定 Firebase
 
-## 上線前待辦
+1. 在 [Firebase 主控台](https://console.firebase.google.com) 建立專案
+2. **Authentication → 登入方式**：開啟 Google
+3. **Firestore Database**：建立資料庫（位置選 `asia-east1`），在「規則」貼上 `firestore.rules` 並發布
+4. **專案設定 → 你的應用程式**：新增網頁應用程式，把 `firebaseConfig` 的內容填進 `js/firebase-config.js`
+5. **Authentication → 設定 → 已授權網域**：加入網站網域（例如 `tiffany00417-maker.github.io`）
+6. 服務人員帳號：用該 Google 帳號登入遊戲一次，到 Authentication 複製它的 UID，在 Firestore 新增集合 `staff`、文件 ID 填 UID，之後即可登入 `staff.html` 核銷
 
-- [x] 六關＋出入口的 GPS 座標已填入 `js/points.js`（各關 `CONFIG.checkpoint` 只是備用，不用改）
-- [ ] 現場實測每關的觸發距離，太早或太晚就調整 `radius`
-- [ ] 第二關的奶溫綠色區間（`CONFIG.goodTemp`）請牧場確認
-- [ ] 第五關：確認牧場是否使用黑水虻處理牛糞
-- [ ] 第六關：蝴蝶種類（`SPECIES`，目前是紫斑蝶、樺斑蝶、紋白蝶）請牧場確認
-- [ ] 第四關鴨子、第五關黑水虻幼蟲和飼養箱還沒有 3D 模型
-- [ ] 正式版拿掉「（測試用）模擬已抵達」按鈕
-- [ ] iPhone（Safari）和 Android（Chrome）各實際玩過一次
+## 修改遊戲內容
+
+大部分內容都集中在 `js/data.js`：關卡說明、商品與價格、商店分類、圖鑑項目、優惠券與解鎖條件、DIY、簽到獎勵、聊天常用句、米米的台詞、服務人員密碼（`config.staffPin`）。關卡的 GPS 座標在 `js/points.js`，可以在牧場用 `?debug` 模式的「📍 採集」功能重新取得。
+
+## 待辦
+
+- [ ] 到現場實測每一關的觸發距離（`js/points.js` 的 `radius`）
+- [ ] 與牧場確認：小羊奶溫區間、牛糞處理方式（黑水虻）、蝴蝶與植物種類
+- [ ] 第四關鴨子、第五關黑水虻幼蟲與飼養箱的 3D 模型
+- [ ] 正式上線前移除關卡中的「模擬已抵達」按鈕、更換 `staffPin`
+- [ ] iPhone（Safari）與 Android（Chrome）實機測試
+
+## 團隊
+
+松入心扉 專題小組
