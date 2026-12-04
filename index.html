@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2d2a26">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="松入心扉">
+<title>松入心扉｜飛牛牧場探險</title>
+<link rel="icon" href="assets/icon-512.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="stage">
+
+  <!-- ============ 進入畫面 ============ -->
+  <section class="scr" id="s-title">
+    <img class="bg" data-src="title">
+    <div class="u tap start" data-xy="360,2020,500,200" id="btn-start"></div>
+  </section>
+
+  <!-- ============ 主畫面（星星） ============ -->
+  <section class="scr" id="s-home">
+    <img class="bg" data-src="bg_farm">
+    <img class="u tap" data-ui="mimi" id="mimi">
+    <div id="wear-layer"></div>
+    <img class="u tap" data-ui="bubble" id="bubble">
+    <div class="u tap" id="bubble-text" data-xy="110,490,1010,470"></div>
+    <div class="u tap" id="step-chip" data-xy="70,330,0,110"></div>
+    <img class="u tap" data-ui="btn_map" id="btn-map">
+  </section>
+
+  <!-- ============ 關卡（劍） ============ -->
+  <section class="scr" id="s-levels">
+    <img class="bg" data-src="bg_levels">
+    <div class="u" id="lv-progress" data-xy="0,330,1242,80"></div>
+    <div id="lv-scroll" class="u" data-xy="0,400,1242,1960"><div id="lv-map"></div></div>
+  </section>
+
+  <!-- ============ 手作（手） ============ -->
+  <section class="scr" id="s-diy">
+    <img class="bg" data-src="bg_farm">
+    <div class="u title-hand" data-xy="0,330,1242,130">手作 DIY</div>
+    <div class="u" style="color:#3d4a37" id="diy-sub" data-xy="0,465,1242,70"></div>
+    <div id="diy-list" class="u" data-xy="80,560,1082,1790"></div>
+  </section>
+
+  <!-- ============ 商店 ============ -->
+  <section class="scr" id="s-shop">
+    <img class="bg" data-src="bg_shop">
+    <div id="shop-grid"></div>
+    <div class="u shop-tab tap" id="tab-wear" data-xy="96,2089,603,211"><img><div class="lbl">服飾</div></div>
+    <div class="u shop-tab tap" id="tab-furn" data-xy="539,2089,603,213"><img><div class="lbl">家具</div></div>
+  </section>
+
+  <!-- ============ 小窩 ============ -->
+  <section class="scr" id="s-room">
+    <img class="bg" data-src="bg_home">
+    <div id="room-area" class="u" data-ui-box="room"><img data-src="room" style="width:100%;height:100%"></div>
+    <div class="u" id="room-hint" data-xy="60,1990,1120,140"></div>
+    <div class="u paper" id="room-tray" data-xy="60,1990,920,230"></div>
+    <img class="u tap" data-ui="btn_edit" id="btn-edit">
+  </section>
+
+  <!-- ============ 好友 ============ -->
+  <section class="scr" id="s-friends">
+    <img class="bg" data-src="bg_friends">
+    <img class="u" data-ui="friend_search">
+    <input id="friend-input" class="u" data-xy="250,470,880,95" placeholder="" maxlength="12" enterkeyhint="done" autocomplete="off">
+    <div id="friend-list" class="u" data-xy="70,690,1110,1650"></div>
+  </section>
+
+  <!-- ============ 圖鑑 ============ -->
+  <section class="scr" id="s-dex">
+    <img class="bg" data-src="bg_dex">
+    <div id="dex-tabs"></div>
+    <div id="dex-page" class="u" data-xy="360,620,780,1480"></div>
+    <div id="dex-count" class="u" data-xy="560,2160,420,70"></div>
+    <img class="u tap" data-ui="dex_scan" id="btn-scan">
+    <input type="file" id="scan-file" accept="image/*" capture="environment" hidden>
+  </section>
+
+  <!-- ============ 個人資料 ============ -->
+  <section class="scr" id="s-profile">
+    <img class="bg" data-src="bg_profile">
+    <div class="u tap back" data-xy="70,110,400,110" data-go="home">‹ 返回</div>
+    <img class="u" data-ui="profile_title">
+    <div class="u tap avatar" id="prof-avatar" data-xy="383,710,449,450"></div>
+    <div class="u tap badge" style="font-size:calc(var(--u)*40)" data-xy="805,1080,78,78" id="prof-av-badge">↻</div>
+    <div class="u prof-name" id="prof-name" data-xy="100,1230,1042,130"></div>
+    <div class="u" style="color:#fff;text-align:center;font-size:calc(var(--u)*42);opacity:.85" id="prof-id" data-xy="100,1365,1042,70"></div>
+    <div id="coupon-list" class="u" data-xy="100,1600,1042,900"></div>
+  </section>
+
+  <!-- ============ 換頭像／頭像框 ============ -->
+  <section class="scr" id="s-avatar">
+    <img class="bg" data-src="bg_avatar">
+    <div class="u tap back" data-xy="70,110,400,110" data-go="profile">‹ 返回</div>
+    <img class="u" data-ui="av_panel">
+    <div class="u avatar" id="av-preview" data-xy="383,377,513,515"></div>
+    <div class="av-grid u" id="av-grid" data-xy="110,880,1020,1150"></div>
+    <div class="u av-tab tap" id="av-tab-av" data-xy="71,2137,548,171"><img></div>
+    <div class="u av-tab tap" id="av-tab-fr" data-xy="602,2137,563,172"><img></div>
+    <img class="u" id="av-label" style="pointer-events:none">
+  </section>
+
+  <!-- ============ 地圖 ============ -->
+  <section class="scr" id="s-map">
+    <img class="bg" data-src="bg_map">
+    <img class="u tap" data-ui="map_back" data-go="home">
+    <img class="u" data-ui="map_title">
+    <svg id="map-route" class="u" data-xy="0,0,1242,2688" viewBox="0 0 1242 2688"></svg>
+    <div id="map-marks"></div>
+    <div id="me" class="u" style="display:none"><div class="me-acc"></div><div class="me-dot"></div><div class="me-label">你</div></div>
+    <div class="u paper" id="nav-panel" data-xy="50,2310,1142,330">
+      <div id="nav-arrow"><svg viewBox="0 0 24 24" width="62%" height="62%"><path d="M12 2 L20 20 L12 15.5 L4 20 Z" fill="#fff" stroke="#2b2622" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+      <div id="nav-text"></div>
+    </div>
+    <div class="u map-tools" data-xy="760,40,440,130">
+      <button class="tool tap" id="btn-sim-off" style="display:none">取消模擬</button>
+      <button class="tool tap" id="btn-compass">🧭 指南針</button>
+      <button class="tool tap debug-only" id="btn-collect">📍 採集</button>
+    </div>
+  </section>
+
+  <!-- ============ 上方列＋下方分頁（多個畫面共用） ============ -->
+  <div id="chrome">
+    <div class="u tap avatar" id="top-avatar" data-ui-box="avatar_line"></div>
+    <img class="u tap" data-ui="coin_pill" id="coin-pill">
+    <div id="coins" class="u" data-xy="458,150,240,110">0</div>
+    <img class="u" data-ui="menu_bg">
+    <img class="u tap" data-ui="menu_closed" id="menu-btn">
+    <div id="dropdown">
+      <img class="u tap" data-ui="btn_friends" data-go="friends">
+      <img class="u tap" data-ui="btn_dex" data-go="dex">
+    </div>
+    <img class="u" data-ui="nav_bg">
+    <div id="nav"></div>
+  </div>
+
+  <div id="modal"><div class="paper"></div></div>
+  <div id="toast"></div>
+</div>
+
+<script src="js/store.js"></script>
+<script src="js/ui-boxes.js"></script>
+<script src="js/points.js"></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<!--
+  關卡清單（保留給舊版連結與檢查用）：
+  levels/level1-rabbit.html levels/level2-lamb.html levels/level3-milking.html
+  levels/level4-duck.html levels/level5-poop.html levels/level6-butterfly.html
+-->
+</body>
+</html>
