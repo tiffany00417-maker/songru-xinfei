@@ -153,9 +153,13 @@
   /* ---------- 過關 ---------- */
   FN.finishLevel = function(){
     FN.running=false;
-    const coins=Store.addCoins(FN.reward);
+    // 第一次過關才給飛牛幣；已經過過的關卡可以重玩，但不會再拿到飛牛幣
+    const first=!Store.isDone(FN.level);
+    const coins=first ? Store.addCoins(FN.reward) : Store.getCoins();
     Store.markDone(FN.level);
     $('#reward').textContent=FN.reward; $('#coins').textContent=coins;
+    const big=$('#reward') && $('#reward').parentNode;
+    if(big && !first){ big.innerHTML='重玩完成！'; big.insertAdjacentHTML('afterend','<div class="muted">這關的飛牛幣已經領過囉，重玩不會再拿到</div>'); }
     // 整合用：若主遊戲用 iframe 載入本關，可監聽這個訊息
     try{ window.parent.postMessage({type:'LEVEL_COMPLETE', level:FN.level, reward:FN.reward},'*'); }catch(e){}
     FN.stopCamera();
@@ -165,7 +169,7 @@
 
   /* ---------- 初始化 ---------- */
   FN.init = function(opt){
-    FN.level=opt.level; FN.reward=opt.reward ?? 50;
+    FN.level=opt.level; FN.reward=opt.reward ?? 500;
     const rw=$('#reward'); if(rw) rw.textContent=FN.reward;
     $('#btn-sim').onclick=FN.arrive;
     $('#btn-start').onclick=async ()=>{

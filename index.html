@@ -23,6 +23,43 @@
     <div class="u tap start" data-xy="360,2020,500,200" id="btn-start"></div>
   </section>
 
+  <!-- ============ 登入／註冊 ============ -->
+  <section class="scr" id="s-login">
+    <img class="bg" data-src="bg_profile">
+    <img class="u" data-src="mimi" data-xy="420,150,400,523" id="login-mimi">
+    <div class="u paper" id="login-card" data-xy="90,720,1062,760">
+      <div class="lg-title" id="lg-title">登入／註冊</div>
+      <div class="lg-sub" id="lg-sub">第一次登入就會自動建立帳號</div>
+
+      <!-- 選擇登入方式 -->
+      <div class="lg-pane" id="lg-main">
+        <button class="lg-btn tap" id="lg-google" type="button">
+          <svg viewBox="0 0 48 48" class="g-logo"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.8 6C12.3 13.6 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.4 5.7c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.4 0-11.7-4.1-13.6-9.8l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>
+          使用 Google 帳號登入</button>
+      </div>
+
+      <!-- 模擬 Google（本機模式） -->
+      <form class="lg-pane" id="lg-gsim" hidden onsubmit="return false">
+        <button class="lg-back tap" type="button">‹ 其他登入方式</button>
+        <div class="lg-simbox">請輸入你的 Google 帳號（Gmail）</div>
+        <label>Gmail<input id="lg-gmail" type="email" inputmode="email" autocomplete="email" placeholder="例如 abc@gmail.com"></label>
+        <button class="btn lg-go" id="lg-gsim-go" type="submit">繼續</button>
+      </form>
+
+      <!-- 第一次登入：取暱稱 -->
+      <form class="lg-pane" id="lg-name-pane" hidden onsubmit="return false">
+        <div class="lg-welcome">🎉 歡迎來到飛牛牧場！</div>
+        <div id="lg-who"></div>
+        <label>幫自己取個暱稱<input id="lg-name" maxlength="10" placeholder="遊戲裡顯示的名字"></label>
+        <button class="btn lg-go" id="lg-name-go" type="submit">開始玩！</button>
+      </form>
+
+      <div id="lg-err"></div>
+      <div id="recaptcha-box"></div>
+      <button class="tap" id="lg-guest" type="button">先當訪客玩（進度只存在這支手機）</button>
+    </div>
+  </section>
+
   <!-- ============ 主畫面（星星） ============ -->
   <section class="scr" id="s-home">
     <img class="bg" data-src="bg_farm">
@@ -32,6 +69,7 @@
     <div class="u tap" id="bubble-text" data-xy="110,490,1010,470"></div>
     <div class="u tap" id="step-chip" data-xy="70,330,0,110"></div>
     <img class="u tap" data-ui="btn_map" id="btn-map">
+    <div class="u tap" id="ck-btn" data-xy="1072,330,130,130"><svg viewBox="0 0 48 48"><g stroke="#2b2622" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"><rect x="7" y="10" width="34" height="31" rx="5" fill="#fff"/><path d="M7 19h34" /><rect x="7" y="10" width="34" height="9" rx="4" fill="#e8806a"/><path d="M16 6v8M32 6v8" fill="none"/></g><path d="M17 29.5l4.5 4.5 9-9" fill="none" stroke="#5c8a3a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>簽到</span></div>
   </section>
 
   <!-- ============ 關卡（劍） ============ -->
@@ -52,7 +90,8 @@
   <!-- ============ 商店 ============ -->
   <section class="scr" id="s-shop">
     <img class="bg" data-src="bg_shop">
-    <div id="shop-grid"></div>
+    <div id="shop-cats" class="u" data-xy="120,650,1002,110"></div>
+    <div id="shop-grid" class="u" data-xy="120,780,1002,1270"></div>
     <div class="u shop-tab tap" id="tab-wear" data-xy="96,2089,603,211"><img><div class="lbl">服飾</div></div>
     <div class="u shop-tab tap" id="tab-furn" data-xy="539,2089,603,213"><img><div class="lbl">家具</div></div>
   </section>
@@ -60,7 +99,8 @@
   <!-- ============ 小窩 ============ -->
   <section class="scr" id="s-room">
     <img class="bg" data-src="bg_home">
-    <div id="room-area" class="u" data-ui-box="room"><img data-src="room" style="width:100%;height:100%"></div>
+    <div class="room-bg" id="room-bg"></div>
+    <div id="room-furn" class="furn-layer"></div>
     <div class="u" id="room-hint" data-xy="60,1990,1120,140"></div>
     <div class="u paper" id="room-tray" data-xy="60,1990,920,230"></div>
     <img class="u tap" data-ui="btn_edit" id="btn-edit">
@@ -71,7 +111,31 @@
     <img class="bg" data-src="bg_friends">
     <img class="u" data-ui="friend_search">
     <input id="friend-input" class="u" data-xy="250,470,880,95" placeholder="" maxlength="12" enterkeyhint="done" autocomplete="off">
-    <div id="friend-list" class="u" data-xy="70,690,1110,1650"></div>
+    <div id="my-fid" class="u" data-xy="70,630,1110,80"></div>
+    <div id="friend-list" class="u" data-xy="70,730,1110,1610"></div>
+    <div class="u tap" id="chat-btn" data-xy="1010,2140,190,190"><svg viewBox="0 0 48 48"><g stroke="#2b2622" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"><path d="M8 12 Q8 6 14 6 H34 Q40 6 40 12 V26 Q40 32 34 32 H22 L13 40 L15 32 H14 Q8 32 8 26Z" fill="#fff"/></g><circle cx="17" cy="19" r="2.6" fill="#2b2622"/><circle cx="24" cy="19" r="2.6" fill="#2b2622"/><circle cx="31" cy="19" r="2.6" fill="#2b2622"/></svg><span>聊天</span><b class="chat-badge" style="display:none"></b></div>
+  </section>
+
+  <!-- ============ 聊天 ============ -->
+  <section class="scr" id="s-chat">
+    <img class="bg" data-src="bg_friends">
+    <div class="u" id="chat-head" data-xy="40,80,1162,180"></div>
+    <div class="u paper" id="chat-list" data-xy="50,290,1142,2300"></div>
+    <div class="u paper" id="chat-room" data-xy="50,290,1142,2330">
+      <div id="chat-msgs"></div>
+      <div id="chat-quick"></div>
+      <div id="chat-bar"><input id="chat-input" maxlength="60" placeholder="輸入訊息…" autocomplete="off" enterkeyhint="send"><button class="tap" id="chat-send">送出</button></div>
+    </div>
+  </section>
+
+  <!-- ============ 好友的小窩 ============ -->
+  <section class="scr" id="s-visit">
+    <img class="bg" data-src="bg_home">
+    <div class="u tap back" data-xy="70,110,400,110" data-go="friends">‹ 好友</div>
+    <div class="u" id="visit-head" data-xy="80,300,1082,330"></div>
+    <div class="room-bg" id="visit-bg"></div>
+    <div id="visit-furn" class="furn-layer"></div>
+    <div class="u" id="visit-foot" data-xy="80,2000,1082,300"></div>
   </section>
 
   <!-- ============ 圖鑑 ============ -->
@@ -89,10 +153,11 @@
     <img class="bg" data-src="bg_profile">
     <div class="u tap back" data-xy="70,110,400,110" data-go="home">‹ 返回</div>
     <img class="u" data-ui="profile_title">
-    <div class="u tap avatar" id="prof-avatar" data-xy="383,710,449,450"></div>
-    <div class="u tap badge" style="font-size:calc(var(--u)*40)" data-xy="805,1080,78,78" id="prof-av-badge">↻</div>
+    <div class="u tap avatar" id="prof-avatar" data-xy="436,770,370,371"></div>
+    <div class="u tap badge" style="font-size:calc(var(--u)*40)" data-xy="770,1060,78,78" id="prof-av-badge">↻</div>
     <div class="u prof-name" id="prof-name" data-xy="100,1230,1042,130"></div>
     <div class="u" style="color:#fff;text-align:center;font-size:calc(var(--u)*42);opacity:.85" id="prof-id" data-xy="100,1365,1042,70"></div>
+    <div id="prof-acct" class="u" data-xy="100,1440,1042,140"></div>
     <div id="coupon-list" class="u" data-xy="100,1600,1042,900"></div>
   </section>
 
@@ -146,10 +211,17 @@
   <div id="toast"></div>
 </div>
 
+<!-- Firebase（雲端帳號與存檔）：js/firebase-config.js 沒填就自動用本機模式 -->
+<script src="js/vendor/firebase-app-compat.js"></script>
+<script src="js/vendor/firebase-auth-compat.js"></script>
+<script src="js/vendor/firebase-firestore-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/vendor/qrcode.js"></script>
 <script src="js/store.js"></script>
 <script src="js/ui-boxes.js"></script>
 <script src="js/points.js"></script>
 <script src="js/data.js"></script>
+<script src="js/cloud.js"></script>
 <script src="js/app.js"></script>
 <!--
   關卡清單（保留給舊版連結與檢查用）：

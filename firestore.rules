@@ -1,0 +1,52 @@
+// Firestore 安全規則：複製整份貼到 Firebase 主控台 → Firestore Database → 規則 → 發布
+// 規則的意思：
+//   saves     每個玩家的存檔：只有自己能讀寫
+//   accounts  帳號資料（帳號名稱、好友 ID）：只有自己能讀寫
+//   profiles  公開資料（名字、頭像、小窩擺設）：登入的人都能看（才能逛好友小窩），只有本人能改
+//   coupons   折價券：玩家自己建立，只有「服務人員帳號」能改成已兌換
+//   links     好友（兩個人共用一筆）和聊天訊息：只有這兩個人能看、能傳
+//   staff     服務人員名單：只能在 Firebase 主控台手動新增，遊戲裡不能改
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function isStaff() { return signedIn() && exists(/databases/$(db)/documents/staff/$(request.auth.uid)); }
+
+    match /saves/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+    match /accounts/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+    match /profiles/{fid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow update: if signedIn() && resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid;
+      allow delete: if false;
+    }
+    match /coupons/{code} {
+      allow read: if signedIn() && (resource == null || resource.data.uid == request.auth.uid || isStaff());
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid && request.resource.data.status == 'issued';
+      allow update: if isStaff() && request.resource.data.uid == resource.data.uid && request.resource.data.status == 'redeemed';
+      allow delete: if false;
+    }
+    // 好友（兩個人共用一筆）＋聊天訊息：只有這兩個人看得到
+    match /links/{pid} {
+      allow read: if signedIn() && (resource == null || request.auth.uid in resource.data.members);
+      allow create: if signedIn() && request.auth.uid in request.resource.data.members && request.resource.data.members.size() == 2;
+      allow update: if signedIn() && request.auth.uid in resource.data.members && request.resource.data.members == resource.data.members;
+      allow delete: if signedIn() && request.auth.uid in resource.data.members;
+      match /msgs/{mid} {
+        allow read: if signedIn() && request.auth.uid in get(/databases/$(db)/documents/links/$(pid)).data.members;
+        allow create: if signedIn() && request.resource.data.from == request.auth.uid
+                      && request.auth.uid in get(/databases/$(db)/documents/links/$(pid)).data.members
+                      && request.resource.data.text is string && request.resource.data.text.size() <= 80;
+        allow update, delete: if false;
+      }
+    }
+    match /staff/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+  }
+}
