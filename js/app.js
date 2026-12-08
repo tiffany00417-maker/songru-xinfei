@@ -1260,27 +1260,35 @@ onEnter.friends = () => {
     : `<span class="tap" id="fr-login">🔒 登入帳號才能加好友 ›</span>`;
   const cp = $('#my-fid .copy-id'); if(cp) cp.onclick = () => { try{ navigator.clipboard.writeText(me.friendId); toast('已複製好友 ID\n傳給朋友，他就能加你'); }catch(e){ toast(me.friendId); } };
   const fl = $('#fr-login'); if(fl) fl.onclick = () => go('login');
-  fin.disabled = !me;
+  fin.placeholder = me ? '輸入好友 ID 搜尋' : '登入後才能加好友';
   renderFriendList();
 };
 const fin = $('#friend-input');
 const syncInput = () => { fin.style.background = (document.activeElement === fin || fin.value) ? '#7d8549' : 'transparent'; };
 fin.addEventListener('focus', syncInput); fin.addEventListener('blur', syncInput); fin.addEventListener('input', syncInput);
-fin.addEventListener('keydown', async e => {
-  if(e.key !== 'Enter') return;
-  const me = FNCloud.user; if(!me) return;
+const needLogin = () => { sfxBad(); toast('要先登入帳號才能加好友喔！'); setTimeout(() => go('login'), 900); };
+fin.addEventListener('focus', () => { if(!FNCloud.user){ fin.blur(); needLogin(); } });
+let searching = false;
+async function searchFriend(){
+  const me = FNCloud.user; if(!me){ needLogin(); return; }
+  if(searching) return;
   const v = fin.value.replace(/\s/g, '').toLowerCase();
+  if(!v){ fin.focus(); toast('請輸入好友 ID\n例如 user123456'); return; }
   if(!/^user\d{5,6}$/.test(v)){ sfxBad(); toast('請輸入好友 ID\n例如 user123456'); return; }
   if(v === me.friendId){ toast('這是你自己的 ID 喔！'); return; }
   if(friendIds().includes(v)){ toast('已經是好友了'); return; }
-  toast('搜尋中…');
+  searching = true; toast('搜尋中…');
   try{
     const pr = await FNCloud.addFriend(v);
     profileCache[v] = pr;
     fin.value = ''; fin.blur(); syncInput(); sfxGood();
     toast(`和「${pr.name || v}」成為好友了！\n對方的好友名單也會出現你`, 2400);
+    if(current === 'friends') renderFriendList();
   }catch(err){ sfxBad(); toast(err.message || '加好友失敗，請稍後再試'); }
-});
+  finally{ searching = false; }
+}
+fin.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); searchFriend(); } });
+$('#friend-go').onclick = () => { beep(760, .05); searchFriend(); };
 $('#chat-btn').onclick = () => { beep(760, .05); go('chat'); };
 
 /* ---- 好友的小窩（只能看，不能改） ---- */
