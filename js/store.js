@@ -8,7 +8,7 @@
 (function(){
   const PREFIX = 'feiniu_';
   // 只跟這支手機有關、不需要上傳的資料
-  const DEVICE_KEYS = ['stepOn', 'navOn', '_owner', '_updated', 'pointsOverride'];
+  const DEVICE_KEYS = ['stepOn', 'navOn', '_owner', '_updated', 'pointsOverride', 'dexWiki'];   // dexWiki：圖鑑抓來的 iNaturalist 資料快取
   const listeners = [];
 
   function get(k){ try{ return localStorage.getItem(PREFIX+k); }catch(e){ return null; } }

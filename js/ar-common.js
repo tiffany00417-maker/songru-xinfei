@@ -169,7 +169,7 @@
 
   /* ---------- 初始化 ---------- */
   FN.init = function(opt){
-    FN.level=opt.level; FN.reward=opt.reward ?? 500;
+    FN.level=opt.level; FN.reward=opt.reward ?? 1000;
     const rw=$('#reward'); if(rw) rw.textContent=FN.reward;
     $('#btn-sim').onclick=FN.arrive;
     $('#btn-start').onclick=async ()=>{

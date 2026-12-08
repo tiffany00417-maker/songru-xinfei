@@ -37,6 +37,14 @@ function img(name, box, cls=''){
 }
 function hydrate(root=document){
   $$('[data-src]', root).forEach(e => e.src = A(e.dataset.src));
+  // 手機比設計稿寬時，背景往左右延伸（鏡像接在旁邊，接縫看不出來），畫面不會被夾在中間變很瘦
+  $$('.scr > img.bg, img[data-ui="nav_bg"]', root).forEach(e => ['l', 'r'].forEach(side => {
+    const isBg = e.classList.contains('bg'), c = document.createElement('img');
+    c.src = A(e.dataset.ui || e.dataset.src); c.alt = ''; c.setAttribute('aria-hidden', 'true');
+    c.className = (isBg ? 'bg ' : '') + 'bg-ext bg-ext-' + side;
+    if(!isBg){ const b = UI[e.dataset.ui]; place(c, [side === 'l' ? b[0] - b[2] + 4 : b[0] + b[2] - 4, b[1], b[2], b[3]]); c.classList.add('bg-ext-nav'); }
+    e.parentNode.insertBefore(c, e);
+  }));
   $$('[data-ui]', root).forEach(e => { e.src = A(e.dataset.ui); place(e, UI[e.dataset.ui]); });
   $$('[data-ui-box]', root).forEach(e => place(e, UI[e.dataset.uiBox]));
   $$('[data-xy]', root).forEach(e => place(e, e.dataset.xy.split(',').map(Number)));
@@ -138,11 +146,11 @@ function go(name, arg){
 function buildNav(){
   const nav = $('#nav');
   const items = [
-    { key:'sword', go:'levels', idle:'nav_sword', sel:'nav_sword_sel', up:'nav_sword_up', label:'nav_sword_label' },
+    { key:'sword', go:'levels', idle:'nav_sword', sel:'nav_sword_sel', up:'nav_sword_up', text:'關卡' },
     { key:'hand',  go:'diy',    idle:'nav_hand', upArt:'ic_hand', text:'手作' },
     { key:'star',  go:'home',   idle:'nav_star', sel:'nav_star_sel', selUnder:true },
-    { key:'shop',  go:'shop',   idle:'nav_shop', sel:'nav_shop_sel', up:'nav_shop_up', label:'nav_shop_label' },
-    { key:'house', go:'room',   idle:'nav_house', sel:'nav_house_sel', up:'nav_house_up', label:'nav_house_label' },
+    { key:'shop',  go:'shop',   idle:'nav_shop', sel:'nav_shop_sel', up:'nav_shop_up', text:'商店' },
+    { key:'house', go:'room',   idle:'nav_house', sel:'nav_house_sel', up:'nav_house_up', text:'小窩' },
   ];
   items.forEach(it => {
     const d = document.createElement('div'); d.className = 'nav-item'; d.dataset.nav = it.key;
@@ -153,7 +161,8 @@ function buildNav(){
     if(it.upArt){ d.classList.add('has-up'); d.appendChild(img(it.upArt, [b[0]-6, b[1]-46, b[2]+12, b[3]+12], 'up')); }
     d.appendChild(img(it.idle, null, 'idle'));
     if(it.label) d.appendChild(img(it.label, null, 'label'));
-    if(it.text){ const t = document.createElement('div'); t.className = 'txt-label'; t.textContent = it.text; place(t, [b[0]-40, b[1]+120, b[2]+80, 90]); d.appendChild(t); }
+    // 選中時的文字標籤：每個分頁都用同一種字、同樣的高度，置中在圖示正下方
+    if(it.text){ const t = document.createElement('div'); t.className = 'txt-label'; t.textContent = it.text; place(t, [b[0] + b[2]/2 - 120, 2576, 240, 92]); d.appendChild(t); }
     const hit = document.createElement('div'); hit.className = 'hit tap';
     place(hit, [b[0]-50, 2385, b[2]+100, 300]);
     hit.onclick = () => { beep(660, .06); go(it.go); };
@@ -247,14 +256,40 @@ function addSteps(n){
   if(steps.count % 10 === 0 || n > 1) Store.setJSON('steps', steps);
   if(current === 'home'){ renderSteps(); maybeStepPopup(); }
 }
+/* ---------- iPhone 的動作／方向感測權限 ----------
+   iOS 規定 requestPermission() 一定要在「按下按鈕的當下」呼叫（前面不能先 await 別的東西），
+   被拒絕一次之後 Safari 會記住，要照提示重新允許。 */
+const needsSensorAsk = () => (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function')
+  || (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function');
+let sensorGranted = !needsSensorAsk();
+function askSensors(){
+  if(sensorGranted) return Promise.resolve(true);
+  // 兩個都在同一次點擊裡直接呼叫（不要等第一個結束才叫第二個）
+  const asks = [];
+  try{ if(typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') asks.push(DeviceMotionEvent.requestPermission()); }catch(e){ asks.push(Promise.reject(e)); }
+  try{ if(typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') asks.push(DeviceOrientationEvent.requestPermission()); }catch(e){ asks.push(Promise.reject(e)); }
+  return Promise.all(asks.map(p => Promise.resolve(p).catch(() => 'denied'))).then(rs => {
+    sensorGranted = rs.every(r => r === 'granted');
+    if(!sensorGranted) sensorHelp();
+    return sensorGranted;
+  });
+}
+function sensorHelp(){
+  sfxBad();
+  modal(`<h2>需要「動作與方向」權限</h2>
+    <p style="text-align:center">計步和指南針要用到手機的感測器。<br>剛剛沒有允許，Safari 會先記住這個選擇。</p>
+    <div class="box"><b>iPhone 重新允許的方法</b>
+      1. 從多工畫面把 Safari 完全滑掉關閉<br>
+      2. 重新打開 Safari，回到這個遊戲<br>
+      3. 再按一次計步或指南針，跳出詢問時按「允許」</div>
+    <div class="box"><b>還是沒有跳出詢問？</b>
+      到「設定 › App › Safari › 進階」，確認「動作與方向取用」是開著的，再照上面步驟試一次。</div>
+    <div class="btns"><button class="btn" id="sh-ok">知道了</button></div>`,
+  p => { $('#sh-ok', p).onclick = closeModal; });
+}
 async function startSteps(){
   if(stepOn) return true;
-  try{
-    if(typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function'){
-      const r = await DeviceMotionEvent.requestPermission();
-      if(r !== 'granted'){ toast('沒有動作感測權限，無法計步'); return false; }
-    }
-  }catch(e){ return false; }
+  if(!(await askSensors())) return false;
   if(!('DeviceMotionEvent' in window)){ toast('這台裝置不支援計步'); return false; }
   let smooth = 9.8, above = false, last = 0, got = false;
   window.addEventListener('devicemotion', e => {
@@ -274,7 +309,8 @@ async function startSteps(){
 $('#step-chip').onclick = async e => {
   steps = stepState();
   if(DEBUG && e.target.classList.contains('tag')){ addSteps(50); Store.setJSON('steps', steps); return; }
-  if(!stepOn && !(await startSteps())) return;
+  if(!stepOn){ const ask = askSensors();   // 在點擊當下就問權限
+    if(!(await ask) || !(await startSteps())) return; }
   if(claimable() > 0) claimSteps();
   else toast(`再走 ${G.config.stepsPerReward - steps.count % G.config.stepsPerReward} 步\n就能領 ${G.config.coinsPerReward} 飛牛幣！`);
 };
@@ -389,7 +425,7 @@ function levelCard(L){
     <div class="sub">📍 ${esc(L.area)}${done ? '　<span class="tag green">✓ 已完成</span>' : ''}</div>
     <div class="box"><b>怎麼玩</b>${esc(L.play)}</div>
     <div class="box"><b>學到什麼</b>${esc(L.learn)}</div>
-    <p style="text-align:center;font-size:calc(var(--u)*44);color:#7a6d62">${done ? '可以再玩一次，但飛牛幣已經領過囉（重玩不會再拿到）' : `走到「${esc(L.area)}」附近，關卡會自動開啟<br>第一次過關可以拿到 <b>${G.config.levelReward || 500}</b> 飛牛幣`}</p>
+    <p style="text-align:center;font-size:calc(var(--u)*44);color:#7a6d62">${done ? '可以再玩一次，但飛牛幣已經領過囉（重玩不會再拿到）' : `走到「${esc(L.area)}」附近，關卡會自動開啟<br>第一次過關可以拿到 <b>${G.config.levelReward || 1000}</b> 飛牛幣`}</p>
     <div class="btns"><button class="btn ghost" id="lc-map">📍 帶我去</button><button class="btn" id="lc-go">${done ? '再玩一次' : '出發！'}</button></div>`,
   p => {
     $('#lc-go', p).onclick = () => {
@@ -412,7 +448,7 @@ function checkNewClears(){
     sfxGood(); renderCoins(true);
     modal(`<img class="big-pic" src="${A('mimi')}" style="max-height:calc(var(--u)*560)">
       <h2>第 ${L.id} 關完成！</h2>
-      <p style="text-align:center">獲得 <b>+${fresh.length * (G.config.levelReward || 500)}</b> 飛牛幣，米米幫你存進錢包了～</p>
+      <p style="text-align:center">獲得 <b>+${fresh.length * (G.config.levelReward || 1000)}</b> 飛牛幣，米米幫你存進錢包了～</p>
       ${unlocked.length ? `<div class="box"><b>解鎖手作體驗</b>${unlocked.map(esc).join('、')}</div>` : ''}
       ${coupons.length ? `<div class="box"><b>解鎖優惠券</b>${coupons.map(esc).join('、')}</div>` : ''}
       <div class="btns"><button class="btn" id="nc-ok">好耶！</button></div>`, p => $('#nc-ok', p).onclick = closeModal);
@@ -561,12 +597,9 @@ function itemArt(it, big){
 }
 function renderShop(){
   const wear = shopTab === 'wear';
-  $('#tab-wear img').src = A(wear ? 'shop_tabL_a' : 'shop_tabL_b');
-  $('#tab-furn img').src = A(wear ? 'shop_tabR_a' : 'shop_tabR_b');
-  $('#tab-wear .lbl').style.display = wear ? 'none' : '';
-  $('#tab-furn .lbl').style.display = wear ? '' : 'none';
-  $$('#s-shop .shop-label').forEach(e => e.remove());
-  $('#s-shop').appendChild(img(wear ? 'shop_label_wear' : 'shop_label_furn', null, 'shop-label'));
+  // 服飾／家具分頁：兩個按鈕同樣大小、同樣高度、同一種字，選到的是黃色
+  $('#tab-wear').classList.toggle('on', wear);
+  $('#tab-furn').classList.toggle('on', !wear);
   // 小分類標籤
   const cats = (G.shopCats || {})[shopTab] || [['all', '全部']];
   $('#shop-cats').innerHTML = cats.map(([k, label]) => `<button class="tap ${shopCat[shopTab] === k ? 'on' : ''}" data-c="${k}">${esc(label)}</button>`).join('');
@@ -1260,7 +1293,7 @@ onEnter.friends = () => {
     : `<span class="tap" id="fr-login">🔒 登入帳號才能加好友 ›</span>`;
   const cp = $('#my-fid .copy-id'); if(cp) cp.onclick = () => { try{ navigator.clipboard.writeText(me.friendId); toast('已複製好友 ID\n傳給朋友，他就能加你'); }catch(e){ toast(me.friendId); } };
   const fl = $('#fr-login'); if(fl) fl.onclick = () => go('login');
-  fin.placeholder = me ? '輸入好友 ID 搜尋' : '登入後才能加好友';
+  fin.placeholder = '';
   renderFriendList();
 };
 const fin = $('#friend-input');
@@ -1486,9 +1519,54 @@ onEnter.dex = () => {
 function dexCard(e){
   const ph = dexPhotos()[e.id];
   modal(`${ph ? `<img class="photo" src="${ph.photo}">` : `<div style="text-align:center;font-size:calc(var(--u)*220);filter:${BF_COLOR[e.id] || 'none'}">🦋</div>`}
-    <h2>${esc(e.name)}</h2>${ph ? `<div class="sub">${ph.date} 拍照收集</div>` : ''}<p>${esc(e.info)}</p>
+    <h2>${esc(e.name)}</h2>${ph ? `<div class="sub">${ph.date} 拍照收集</div>` : ''}
+    <div class="dex-mimi"><span class="mm"><img src="${A('avatar_face')}" alt=""><img src="${A('avatar_line')}" alt=""></span><p>${esc(e.info)}</p></div>
+    <div class="dex-more" id="dc-more"></div>
     <div class="btns"><button class="btn ghost" id="dc-photo">📷 ${ph ? '換一張照片' : '拍照收集'}</button></div>`,
-  p => $('#dc-photo', p).onclick = () => { scanFor = e.id; $('#scan-file').click(); });
+  p => {
+    $('#dc-photo', p).onclick = () => { scanFor = e.id; $('#scan-file').click(); };
+    fillDexMore(e, $('#dc-more', p));
+  });
+}
+
+/* ---- 圖鑑：從 iNaturalist 抓中文名、學名和維基百科介紹（抓過就存起來，離線也看得到） ---- */
+const INAT = 'https://api.inaturalist.org/v1';
+const DEX_WIKI_DAYS = 30;
+const stripTags = h => { const d = document.createElement('div'); d.innerHTML = String(h || '').replace(/<br\s*\/?>/gi, '\n'); return (d.textContent || '').replace(/\(\s*\)|（\s*）/g, '').replace(/\s+\n/g, '\n').trim(); };
+async function fetchJSON(url, ms = 9000){
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
+  try{ const r = await fetch(url, { signal:ctl.signal }); if(!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); }
+  finally{ clearTimeout(t); }
+}
+async function loadDexWiki(e){
+  const cache = Store.getJSON('dexWiki', {}), c = cache[e.id];
+  if(c && Date.now() - c.t < DEX_WIKI_DAYS * 864e5) return c;
+  try{
+    const q = await fetchJSON(`${INAT}/taxa?q=${encodeURIComponent(e.sci)}&locale=zh-TW&per_page=10&is_active=true`);
+    const hit = (q.results || []).find(x => (x.name || '').toLowerCase() === e.sci.toLowerCase()) || (q.results || [])[0];
+    if(!hit) throw new Error('找不到物種');
+    const d = await fetchJSON(`${INAT}/taxa/${hit.id}?locale=zh-TW`);
+    const tx = (d.results || [])[0] || hit;
+    const v = { t:Date.now(), id:tx.id, sci:tx.name, zh:tx.preferred_common_name || '', summary:stripTags(tx.wikipedia_summary).slice(0, 600),
+      wiki:tx.wikipedia_url || '', obs:tx.observations_count || 0 };
+    cache[e.id] = v; Store.setJSON('dexWiki', cache);
+    return v;
+  }catch(err){
+    console.warn('iNaturalist', err);
+    return c || null;   // 離線或抓不到：用之前存的；都沒有就只顯示米米的介紹
+  }
+}
+async function fillDexMore(e, box){
+  if(!box || !e.sci) return;
+  box.innerHTML = `<div class="dm-load"><span class="spin">🌀</span> 正在查更多資料…</div>`;
+  const v = await loadDexWiki(e);
+  if(!box.isConnected) return;
+  if(!v){ box.innerHTML = `<div class="dm-load">連上網路後，這裡會有更多「${esc(e.name)}」的資料</div>`; return; }
+  box.innerHTML = `<div class="dm-h">📖 圖鑑資料</div>
+    <div class="dm-name">${esc(v.zh || e.name)}<i>${esc(v.sci)}</i></div>
+    ${v.summary ? `<p class="dm-txt">${esc(v.summary)}</p>` : '<p class="dm-txt">這個物種還沒有中文維基百科介紹。</p>'}
+    ${v.obs ? `<div class="dm-obs">全世界的 iNaturalist 使用者已經記錄過 ${v.obs.toLocaleString('zh-TW')} 次</div>` : ''}
+    <div class="dm-src">資料來源：<a href="https://www.inaturalist.org/taxa/${v.id}" target="_blank" rel="noopener">iNaturalist</a>${v.wiki ? ` / <a href="${esc(v.wiki)}" target="_blank" rel="noopener">Wikipedia</a>` : ' / Wikipedia'}（CC BY-SA）</div>`;
 }
 let scanFor = null;   // 從某個圖鑑項目按「拍照」→ 直接收進那一項
 $('#btn-scan').onclick = () => {
@@ -1523,17 +1601,60 @@ function squareThumb(im, size){
 function loadScript(src){
   return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
 }
+/* ---- 圖鑑專屬辨識模型（Teachable Machine 匯出的 TensorFlow.js 模型）----
+   把 model.json、weights.bin、metadata.json 放到 models/dex/ 就會自動使用；沒有這些檔案就用原本的 MobileNet。
+   類別名稱（metadata.json 的 labels）寫圖鑑的 id（例如 cow、danaus）、中文名（乳牛）或學名都可以；
+   叫「其他」「other」「background」的類別代表「不是圖鑑裡的東西」。 */
+const DEX_MODEL_DIR = 'models/dex/';
+const DEX_SURE = .6, DEX_MAYBE = .12;   // 信心 ≥ 0.6 直接猜；比較低就列出前幾名讓玩家選
+let dexModelP;
+async function loadTf(){ if(!window.tf) await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js'); }
+function getDexModel(){
+  if(!dexModelP) dexModelP = (async () => {
+    let meta;
+    try{ const r = await fetch(DEX_MODEL_DIR + 'metadata.json', { cache:'no-cache' }); if(!r.ok) return null; meta = await r.json(); }catch(e){ return null; }
+    await loadTf();
+    const model = await tf.loadLayersModel(DEX_MODEL_DIR + 'model.json');
+    const norm = x => String(x || '').trim().toLowerCase();
+    const ids = (meta.labels || []).map(l => {
+      const k = norm(l);
+      if(['其他', 'other', 'others', 'background', 'none', '背景'].includes(k)) return null;
+      const e = G.dex.find(d => norm(d.id) === k || norm(d.name) === k || norm(d.sci) === k);
+      if(!e) console.warn('辨識模型的類別對不到圖鑑：', l);
+      return e ? e.id : null;
+    });
+    return { model, ids, size:meta.imageSize || 224 };
+  })().catch(e => { console.warn('自訂辨識模型載入失敗，改用 MobileNet', e); return null; });
+  return dexModelP;
+}
+async function classifyDex(m, im){
+  const probs = tf.tidy(() => {
+    const px = tf.browser.fromPixels(im), [h, w] = px.shape, s = Math.min(h, w);
+    const sq = px.slice([Math.floor((h - s) / 2), Math.floor((w - s) / 2), 0], [s, s, 3]);   // 置中裁成正方形（跟 Teachable Machine 一樣）
+    const x = tf.image.resizeBilinear(sq, [m.size, m.size]).toFloat().div(127.5).sub(1).expandDims(0);
+    return m.model.predict(x).dataSync();
+  });
+  const ranked = [...probs].map((p, i) => ({ id:m.ids[i], p })).sort((a, b) => b.p - a.p);
+  console.log('圖鑑模型辨識結果', ranked.slice(0, 5));
+  const top = ranked.filter(r => r.id && r.p >= DEX_MAYBE).slice(0, 3);
+  if(ranked[0].id && ranked[0].p >= DEX_SURE) return { id:ranked[0].id, p:ranked[0].p, top };
+  if(top.length) return { top, p:top[0].p };
+  return null;   // 最可能是「其他」，或大家都很低：讓玩家自己選
+}
 let modelP;
 function getModel(){
   if(!modelP) modelP = (async () => {
-    if(!window.tf) await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js');
+    await loadTf();
     if(!window.mobilenet) await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js');
     return mobilenet.load({ version:2, alpha:1.0 });
   })().catch(e => { modelP = null; throw e; });
   return modelP;
 }
 async function classify(im){
-  const model = await Promise.race([getModel(), new Promise((_, r) => setTimeout(() => r(new Error('timeout')), 25000))]);
+  const timeout = new Promise((_, r) => setTimeout(() => r(new Error('timeout')), 25000));
+  const dm = await Promise.race([getDexModel(), timeout]);
+  if(dm) return classifyDex(dm, im);
+  const model = await Promise.race([getModel(), timeout]);
   const preds = await model.classify(im, 5);
   console.log('辨識結果', preds);
   const score = {}; let bf = 0, plant = 0;
@@ -1554,10 +1675,13 @@ function scanResult(thumb, guess){
   const group = (title, list) => list.length ? `<div class="choice-h">${title}</div><div class="choice">${list.map(x => `<button class="btn ghost" data-id="${x.id}">${esc(x.name)}</button>`).join('')}</div>` : '';
   let animals = G.dex.filter(x => x.tab === 'animal'), plants = G.dex.filter(x => x.tab === 'plant');
   if(guess && guess.butterfly) animals = animals.filter(x => x.butterfly);
+  const maybe = guess && !e && guess.top ? guess.top.map(t => G.dex.find(x => x.id === t.id)).filter(Boolean) : [];
   const plantFirst = (guess && guess.plant) || (e && e.tab === 'plant') || (!guess && dexTab === 'plant');
   modal(`<img class="photo" src="${thumb}">
     ${e ? `<h2>米米覺得這是…${esc(e.name)}！</h2><div class="btns"><button class="btn" data-id="${e.id}">對！收進圖鑑</button></div>
            <p style="text-align:center;font-size:calc(var(--u)*42);color:#7a6d62">不是的話，選選看是誰：</p>`
+        : maybe.length ? `<h2>米米不太確定…是哪一個呢？</h2><div class="choice">${maybe.map(x => `<button class="btn" data-id="${x.id}">${esc(x.name)}</button>`).join('')}</div>
+           <p style="text-align:center;font-size:calc(var(--u)*42);color:#7a6d62">都不是的話，從下面選：</p>`
         : `<h2>${guess && guess.butterfly ? '是蝴蝶！是哪一種呢？' : guess && guess.plant ? '是植物！是哪一種呢？' : '米米認不出來…這是什麼呢？'}</h2>`}
     ${plantFirst ? group('🌱 植物', plants) + group('🐄 動物', animals) : group('🐄 動物', animals) + group('🌱 植物', plants)}
     <div class="btns"><button class="btn ghost" id="sc-again">重拍</button></div>`,
@@ -1620,7 +1744,7 @@ onEnter.avatar = () => {
     const l = img(n, null, 'av-lbl'); l.style.pointerEvents = 'none';
     l.style.opacity = (i === 0) === isAv ? 1 : .45; $('#s-avatar').appendChild(l);
   });
-  const g = $('#av-grid'); g.innerHTML = '';
+  const g = $('#av-grid'); g.innerHTML = ''; g.classList.toggle('fr', !isAv);
   const opts = isAv ? G.avatarColors.map(c => ({ color:c, frame:p.frame })) : [-1, 0, 1, 2, 3].map(f => ({ color:p.color, frame:f }));
   opts.forEach(o => {
     const cell = document.createElement('div');
@@ -1776,12 +1900,10 @@ function checkArrive(){
 }
 
 /* ---- 指南針（讓箭頭指向真實方向） ---- */
+let compassOn = false;
 async function startCompass(){
-  try{
-    if(typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function'){
-      if(await DeviceOrientationEvent.requestPermission() !== 'granted'){ toast('沒有方向感測權限'); return; }
-    }
-  }catch(e){ return; }
+  if(!(await askSensors())) return;   // askSensors 在點擊當下就呼叫 requestPermission
+  if(compassOn) return; compassOn = true;
   const onOri = e => {
     let h = null;
     if(typeof e.webkitCompassHeading === 'number') h = e.webkitCompassHeading;            // iPhone

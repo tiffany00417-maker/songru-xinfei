@@ -15,9 +15,14 @@ html,body{margin:0;height:100%;background:#2d2a26;overflow:hidden;font-family:va
 img{-webkit-user-drag:none;user-select:none}
 button{font-family:inherit;color:inherit}
 
-#stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden;background:#cfd9dc}
+#stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);overflow:visible;background:#cfd9dc}
 .u{position:absolute}                 /* 由 JS 依設計稿座標擺放 */
-.scr{position:absolute;inset:0;display:none;overflow:hidden}
+.scr{position:absolute;inset:0;display:none;overflow:visible}
+/* 左右延伸的背景（鏡像），手機比設計稿寬時補滿兩側 */
+.bg.bg-ext{transform:scaleX(-1);pointer-events:none}
+.bg.bg-ext-l{left:calc(-100% + var(--u)*4);right:auto}
+.bg.bg-ext-r{left:calc(100% - var(--u)*4);right:auto}
+img.bg-ext-nav{transform:scaleX(-1);pointer-events:none}
 .scr.on{display:block;animation:fadein .25s ease}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
 .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -49,8 +54,8 @@ button{font-family:inherit;color:inherit}
 .nav-item .sel,.nav-item .label,.nav-item .up{display:none}
 .nav-item.on .sel,.nav-item.on .label,.nav-item.on .up{display:block}
 .nav-item.on.has-up .idle{display:none}
-.nav-item .txt-label{position:absolute;display:none;color:#fff;font-weight:700;text-align:center;
-  font-size:calc(var(--u)*64);-webkit-text-stroke:calc(var(--u)*2) #fff;text-shadow:0 0 calc(var(--u)*8) rgba(0,0,0,.55)}
+.nav-item .txt-label{position:absolute;display:none;color:#fff;font-weight:700;text-align:center;line-height:calc(var(--u)*92);white-space:nowrap;
+  font-size:calc(var(--u)*60);letter-spacing:calc(var(--u)*4);-webkit-text-stroke:calc(var(--u)*2) #fff;text-shadow:0 0 calc(var(--u)*8) rgba(0,0,0,.55)}
 .nav-item.on .txt-label{display:block}
 
 /* ---------- 主畫面 ---------- */
@@ -107,9 +112,11 @@ button{font-family:inherit;color:inherit}
 .shop-cell .price img{width:calc(var(--u)*50)}
 .shop-cell .owned{position:absolute;right:4%;top:2%;font-size:calc(var(--u)*38);transform:rotate(8deg)}
 .shop-cell .name{font-size:calc(var(--u)*36);margin-top:calc(var(--u)*6);color:#4b3f37}
-.shop-tab{position:absolute}
-.shop-tab img{position:absolute;inset:0;width:100%;height:100%}
-.shop-tab .lbl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*84);color:#fff;font-weight:700;opacity:.75}
+.shop-tab{position:absolute;background:#efe5da;border:calc(var(--u)*7) solid var(--ink);border-radius:calc(var(--u)*40) calc(var(--u)*52) calc(var(--u)*36) calc(var(--u)*56);
+  box-shadow:0 calc(var(--u)*10) 0 rgba(43,38,34,.4)}
+.shop-tab .lbl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*76);font-weight:700;color:#8c7f73;letter-spacing:calc(var(--u)*10)}
+.shop-tab.on{background:var(--yellow)}
+.shop-tab.on .lbl{color:var(--ink)}
 
 /* ---------- 小窩 ---------- */
 #room-area{position:absolute}
@@ -165,6 +172,9 @@ button{font-family:inherit;color:inherit}
 .av-cell{position:relative;width:calc(var(--u)*230);height:calc(var(--u)*230)}
 .av-cell.on::after{content:"";position:absolute;inset:calc(var(--u)*-18);border:calc(var(--u)*8) solid #fff;border-radius:50%;box-shadow:0 0 0 calc(var(--u)*4) rgba(0,0,0,.15)}
 .av-tab{position:absolute}
+/* 頭像框分頁：框會往外長（牛耳朵、狗狗手），格子縮小、行距拉開才不會互相重疊 */
+.av-grid.fr{align-content:space-evenly;row-gap:calc(var(--u)*110)}
+.av-grid.fr .av-cell{width:calc(var(--u)*176);height:calc(var(--u)*176)}
 .av-tab img{position:absolute;left:0;top:0;width:100%;height:100%}
 
 /* ---------- 地圖 ---------- */
@@ -198,9 +208,9 @@ button{font-family:inherit;color:inherit}
 body:not(.debug) .debug-only{display:none!important}
 
 /* ---------- 彈出視窗、提示 ---------- */
-#modal{position:absolute;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(30,26,22,.45)}
+#modal{position:absolute;inset:-100vh -100vw;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(30,26,22,.45)}
 #modal.on{display:flex;animation:fadein .2s}
-#modal .paper{width:86%;max-height:84%;overflow-y:auto;padding:calc(var(--u)*56) calc(var(--u)*56) calc(var(--u)*48);position:relative;animation:popin .25s}
+#modal .paper{width:calc(var(--u)*1068);max-height:calc(var(--u)*2258);overflow-y:auto;padding:calc(var(--u)*56) calc(var(--u)*56) calc(var(--u)*48);position:relative;animation:popin .25s}
 @keyframes popin{from{transform:scale(.85)}}
 #modal h2{margin:0 0 calc(var(--u)*16);font-size:calc(var(--u)*80);text-align:center}
 #modal .sub{text-align:center;font-size:calc(var(--u)*46);color:#7a6d62;margin-bottom:calc(var(--u)*24)}
@@ -434,7 +444,8 @@ body:not(.debug) .debug-only{display:none!important}
 .chat-badge{position:absolute;right:calc(var(--u)*-8);top:calc(var(--u)*-8);min-width:calc(var(--u)*56);height:calc(var(--u)*56);border-radius:calc(var(--u)*28);background:#e2463a;color:#fff;
   font-size:calc(var(--u)*34);line-height:calc(var(--u)*46);text-align:center;border:calc(var(--u)*5) solid #fff;box-sizing:border-box;padding:0 calc(var(--u)*8)}
 .un-dot{display:inline-block;width:calc(var(--u)*26);height:calc(var(--u)*26);border-radius:50%;background:#e2463a;vertical-align:middle}
-.friend-row .fav.avatar{margin-left:calc(var(--u)*40)}
+.friend-row .fav.avatar{margin:0 calc(var(--u)*34) 0 calc(var(--u)*70)}
+.friend-row{padding:calc(var(--u)*70) 0 !important}
 
 /* ---------- 聊天畫面 ---------- */
 #chat-head{position:absolute;display:flex;align-items:center;gap:calc(var(--u)*24);color:#fff}
@@ -469,3 +480,20 @@ body:not(.debug) .debug-only{display:none!important}
 #chat-input{flex:1;min-width:0;font:inherit;font-size:calc(var(--u)*50);padding:calc(var(--u)*16) calc(var(--u)*24);border:calc(var(--u)*5) solid var(--ink);border-radius:calc(var(--u)*40);outline:none;background:#fff}
 #chat-send{flex:none;font:inherit;font-size:calc(var(--u)*48);font-weight:700;background:var(--green);border:calc(var(--u)*5) solid var(--ink);border-radius:calc(var(--u)*40);padding:0 calc(var(--u)*36);color:var(--ink)}
 #vh-chat{font-size:calc(var(--u)*52)}
+
+/* ---------- 圖鑑卡片：米米的介紹＋iNaturalist／維基百科資料 ---------- */
+.dex-mimi{display:flex;gap:calc(var(--u)*20);align-items:flex-start;background:#fff;border:calc(var(--u)*5) solid var(--ink);border-radius:calc(var(--u)*30) calc(var(--u)*36) calc(var(--u)*30) calc(var(--u)*10);padding:calc(var(--u)*18) calc(var(--u)*26)}
+.dex-mimi .mm{position:relative;flex:none;width:calc(var(--u)*110);height:calc(var(--u)*110)}
+.dex-mimi .mm::before{content:'';position:absolute;inset:3%;border-radius:50%;background:#c2611f}
+.dex-mimi .mm img{position:absolute;inset:0;width:100%;height:100%}
+#modal .dex-mimi p{margin:0;font-size:calc(var(--u)*46)}
+.dex-more{margin-top:calc(var(--u)*26);background:#f3e8d6;border:calc(var(--u)*4) dashed rgba(43,38,34,.35);border-radius:calc(var(--u)*24);padding:calc(var(--u)*22) calc(var(--u)*30)}
+.dex-more:empty{display:none}
+.dm-load{font-size:calc(var(--u)*40);color:#7a6d62;text-align:center}
+.dm-h{font-size:calc(var(--u)*44);font-weight:700;color:#9b5a2a}
+.dm-name{font-size:calc(var(--u)*54);font-weight:700;margin-top:calc(var(--u)*6)}
+.dm-name i{font-size:calc(var(--u)*38);font-weight:400;color:#6b5f55;margin-left:calc(var(--u)*16)}
+#modal .dm-txt{font-size:calc(var(--u)*42);line-height:1.6;margin:calc(var(--u)*10) 0;white-space:pre-line}
+.dm-obs{font-size:calc(var(--u)*36);color:#6b5f55}
+.dm-src{font-size:calc(var(--u)*34);color:#9a8e84;margin-top:calc(var(--u)*10)}
+.dm-src a{color:#c2611f}

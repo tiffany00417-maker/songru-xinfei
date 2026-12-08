@@ -41,3 +41,25 @@ button.ghost{background:transparent;color:var(--brown);border:2px dashed var(--b
 /* 離開按鈕（主遊戲整合後加上） */
 #btn-exit{position:fixed;top:calc(10px + env(safe-area-inset-top));left:10px;z-index:30;margin:0;padding:8px 14px;font-size:15px;
   background:rgba(255,248,231,.92);color:var(--brown);border:2px solid var(--brown);box-shadow:none}
+
+/* ---------- 跟主遊戲一致的手繪風格（GPS 等待、開場、過關畫面） ---------- */
+:root{--ink:#2b2622;--paper:#fff8ec;--yellow:#d6b84a;--lv-green:#5d7a52}
+.screen{background:#5f8070 url(../assets/ui/bg_levels.webp) center/cover no-repeat;
+  padding:calc(70px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom))}
+.card{position:relative;background:var(--paper);color:var(--ink);border:3px solid var(--ink);
+  border-radius:16px 22px 14px 24px/22px 14px 24px 16px;box-shadow:0 6px 0 rgba(0,0,0,.22);padding:26px 22px 22px}
+.card::before{content:"";position:absolute;inset:6px;border:2px dashed rgba(43,38,34,.18);border-radius:12px 18px 10px 20px;pointer-events:none}
+h1{font-size:26px;color:var(--ink);letter-spacing:1px;margin-bottom:10px}
+.muted{color:#6b5f55;font-size:15px}
+.big{font-size:46px;color:var(--lv-green);letter-spacing:1px}
+button{background:var(--yellow);color:var(--ink);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);font-size:18px;transition:transform .1s,box-shadow .1s}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+button:disabled{background:#d6d0c8;color:#8c847c}
+button.ghost{background:#fff;color:#6b5f55;border:2px dashed #8c7f73;box-shadow:none;font-size:14px;padding:8px 16px}
+.bubble{background:#fff;border:2px solid var(--ink);border-radius:14px 18px 12px 18px}
+.fact{background:#f3e8d6;border:2px dashed rgba(43,38,34,.3)}
+#s-gps .card::after{content:"";display:block;width:34px;height:50px;margin:12px auto 0;background:url(../assets/ui/map_pin.webp) center/contain no-repeat;animation:lvbob 1.6s ease-in-out infinite}
+@keyframes lvbob{50%{transform:translateY(-8px)}}
+#btn-exit{background:var(--paper);color:var(--ink);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);font-weight:700}
+#counter,#slots .slot{border:2px solid var(--ink)}
+#toast{background:var(--paper);color:var(--ink);border:3px solid var(--ink)}

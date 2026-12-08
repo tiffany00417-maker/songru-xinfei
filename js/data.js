@@ -7,7 +7,7 @@ window.GAME = {
   config: {
     stepsPerReward: 100,     // 每走幾步可以領一次
     coinsPerReward: 300,     // 每走滿 stepsPerReward 步可以領多少飛牛幣（100 步 = 300 幣）
-    levelReward: 500,        // 每過一關給多少飛牛幣（各關 levels/*.html 的 CONFIG.reward 也是 500）
+    levelReward: 1000,       // 每過一關給多少飛牛幣（各關 levels/*.html 的 CONFIG.reward 也是 1000）
     stepSensitivity: 11.8,   // 計步靈敏度（越小越靈敏，約 11~13）
     dexReward: 100,          // 圖鑑每收集到一種新動物給多少飛牛幣
     staffPin: '2580',        // ★ 服務人員核銷折價券的密碼（只告訴牧場服務人員；改這裡就好）
@@ -83,41 +83,42 @@ window.GAME = {
     furn: [ ['all','全部'], ['decor','擺飾'], ['wall','牆壁'], ['floor','地板'] ],
   },
 
-  /* ---------- 圖鑑：labels 是影像辨識（ImageNet）的英文類別關鍵字 ---------- */
+  /* ---------- 圖鑑：labels 是影像辨識（ImageNet）的英文類別關鍵字 ----------
+     sci：學名，圖鑑卡片會用它到 iNaturalist 抓中文名稱與維基百科介紹 */
   // 左邊兩個分頁：動物、植物（圖示畫在 app.js 的 DEX_ICONS）
   dexTabs: [
     { id:'animal', label:'動物' },
     { id:'plant',  label:'植物' },
   ],
   dex: [
-    { id:'dog', tab:'animal', name:'牧場狗狗',
+    { id:'dog', sci:'Canis familiaris', tab:'animal', name:'牧場狗狗',
       labels:['dog','retriever','terrier','shepherd','collie','corgi','poodle','spaniel','husky','hound','pug','beagle','chihuahua','malamute','samoyed','pomeranian','dalmatian','schnauzer','setter','pointer','mastiff','bulldog','boxer','pinscher','papillon','sheepdog','kelpie','malinois','labrador','shih-tzu','maltese','basenji','akita','chow','spitz','dingo'],
       info:'狗狗的鼻子比人靈敏很多，靠氣味認識世界。想摸狗狗前，要先問主人，讓牠先聞聞你的手。' },
-    { id:'rabbit', tab:'animal', name:'兔子', labels:['rabbit','hare','angora'],
+    { id:'rabbit', sci:'Oryctolagus cuniculus', tab:'animal', name:'兔子', labels:['rabbit','hare','angora'],
       info:'兔子的牙齒一輩子都會長，要靠啃牧草磨牙。大耳朵能聽很遠的聲音，也能幫忙散熱；受到驚嚇時會用後腳跺地。' },
-    { id:'cow', tab:'animal', name:'乳牛', labels:['ox','cow','bull','water buffalo'],
+    { id:'cow', sci:'Bos taurus', tab:'animal', name:'乳牛', labels:['ox','cow','bull','water buffalo'],
       info:'黑白花紋的荷蘭牛（荷士登牛）是台灣最常見的乳牛。乳牛要先生下小牛才會開始產乳，牠有四個胃，會反芻慢慢消化牧草。' },
-    { id:'sheep', tab:'animal', name:'綿羊', labels:['ram','sheep','bighorn','llama'],
+    { id:'sheep', sci:'Ovis aries', tab:'animal', name:'綿羊', labels:['ram','sheep','bighorn','llama'],
       info:'綿羊的毛會一直長，每年要剪毛一次。羊群喜歡待在一起，離開同伴會覺得不安。' },
-    { id:'duck', tab:'animal', name:'鴨子', labels:['drake','duck','merganser','goose'],
+    { id:'duck', sci:'Anas platyrhynchos', tab:'animal', name:'鴨子', labels:['drake','duck','merganser','goose'],
       info:'鴨子的羽毛有油脂，所以下水不會濕透。小鴨孵出來後，會跟著第一眼看到的對象走。' },
-    { id:'euploea', tab:'animal', name:'紫斑蝶', butterfly:true, labels:[],
+    { id:'euploea', sci:'Euploea', tab:'animal', name:'紫斑蝶', butterfly:true, labels:[],
       info:'翅膀在陽光下會閃出藍紫色光澤。冬天會成群飛到南台灣溫暖的山谷過冬，形成「紫蝶幽谷」。' },
-    { id:'danaus', tab:'animal', name:'樺斑蝶', butterfly:true, labels:['monarch'],
+    { id:'danaus', sci:'Danaus chrysippus', tab:'animal', name:'樺斑蝶', butterfly:true, labels:['monarch'],
       info:'橘色翅膀配黑白邊。幼蟲吃有毒的馬利筋，讓身體帶有毒性，鳥兒就不敢吃牠。' },
-    { id:'pieris', tab:'animal', name:'紋白蝶', butterfly:true, labels:['cabbage butterfly'],
+    { id:'pieris', sci:'Pieris rapae', tab:'animal', name:'紋白蝶', butterfly:true, labels:['cabbage butterfly'],
       info:'白色翅膀上有黑色小斑點，幼蟲愛吃高麗菜等十字花科蔬菜，是菜園常見的蝴蝶。' },
 
     /* ---- 植物（牧場裡看得到的植物；種類請牧場確認，可以自由增減） ---- */
-    { id:'kapok', tab:'plant', name:'木棉', emoji:'🌺', labels:['buckeye','hip','pomegranate'],
+    { id:'kapok', sci:'Bombax ceiba', tab:'plant', name:'木棉', emoji:'🌺', labels:['buckeye','hip','pomegranate'],
       info:'春天時高高的樹枝上開滿橘紅色大花，花謝了以後會結果，果實裡的棉絮會隨風飄，以前被拿來做枕頭的填充物。' },
-    { id:'lavender', tab:'plant', name:'薰衣草', emoji:'💜', labels:['lavender'],
+    { id:'lavender', sci:'Lavandula', tab:'plant', name:'薰衣草', emoji:'💜', labels:['lavender'],
       info:'紫色的小花一串一串長在莖上，聞起來香香的。牧場有薰衣草拍照區，記得只用眼睛和鼻子欣賞，不要摘喔！' },
-    { id:'pasture', tab:'plant', name:'牧草', emoji:'🌾', labels:['hay','corn','ear','rapeseed'],
+    { id:'pasture', sci:'Cenchrus purpureus', tab:'plant', name:'牧草', emoji:'🌾', labels:['hay','corn','ear','rapeseed'],
       info:'乳牛每天要吃很多牧草！牧草曬乾以後叫「乾草」，可以存起來慢慢給牛吃，乳牛吃得飽，才能產出好喝的鮮奶。' },
-    { id:'milkweed', tab:'plant', name:'馬利筋', emoji:'🌼', labels:[],
+    { id:'milkweed', sci:'Asclepias curassavica', tab:'plant', name:'馬利筋', emoji:'🌼', labels:[],
       info:'開紅黃色小花，是樺斑蝶寶寶（幼蟲）的食物。它的汁液有毒，幼蟲吃了以後身體也帶毒，鳥就不敢吃牠們。' },
-    { id:'tung', tab:'plant', name:'油桐花', emoji:'🤍', labels:[],
+    { id:'tung', sci:'Vernicia montana', tab:'plant', name:'油桐花', emoji:'🤍', labels:[],
       info:'苗栗的山上每年四、五月會開滿白色的油桐花，花落滿地像下雪一樣，被叫做「五月雪」。' },
   ],
   // 辨識結果裡出現這些字，就當作「是植物」，讓玩家從植物裡選
