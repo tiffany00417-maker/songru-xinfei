@@ -22,3 +22,13 @@
 
 - 第一名的機率 ≥ 0.6：米米直接猜「這是…」
 - 比較低：列出機率 ≥ 0.12 的前 3 名讓玩家選，下面還是可以選全部項目
+
+## 目前放的模型（2026-12）
+
+- 骨幹：MobileNetV2（alpha 1.0）遷移學習＋微調後段，權重存成 float16，三個檔合計約 4.9 MB
+- 14 個類別：13 個圖鑑 id ＋ `其他`
+- 照片：iNaturalist（優先用「飛牛牧場/物種調查」專案的紀錄，再補全世界的研究級紀錄；牧場動物用含 casual 的紀錄；植物只抓開花照片），每類 150 張，並用 ImageNet 模型篩掉骨頭、腳印、幼蟲、太遠看不清的照片。`其他` 418 張：牧場裡不在圖鑑的物種、人、天空、建築、地面、室內等（iNaturalist、Openverse、Wikimedia Commons 的 CC 授權照片）
+- 每類保留 20% 當測試集（訓練時沒看過），結果見 `report.txt`：整體 **89.5%**；最弱的是薰衣草（77%）、`其他`（82%）
+- 已在瀏覽器用 TF.js 4.22、和 `js/app.js` 一樣的前處理驗證過，準確率一致
+
+重新訓練的程式在 `tools/train-dex/`（fetch → fetch_commons → clean → train → export，需要 Python 3.11 + TensorFlow 2.15 + tensorflowjs）。
