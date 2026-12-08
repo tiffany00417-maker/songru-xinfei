@@ -8,10 +8,11 @@
    建立 Firebase 專案，把下面的值換成你的專案設定就好（apiKey 不是密碼，可以公開）。
    ========================================================= */
 window.FIREBASE_CONFIG = {
-  apiKey: '',              // 例如 'AIzaSy...'
-  authDomain: '',          // 例如 'songru-xinfei.firebaseapp.com'
-  projectId: '',           // 例如 'songru-xinfei'
-  storageBucket: '',
-  messagingSenderId: '',
-  appId: '',
+  apiKey: 'AIzaSyCpfWQzJOpN1nsRVf8FYpukCc8rQ3hxyFQ',
+  authDomain: 'songru-xinfei.firebaseapp.com',
+  projectId: 'songru-xinfei',
+  storageBucket: 'songru-xinfei.firebasestorage.app',
+  messagingSenderId: '240762156782',
+  appId: '1:240762156782:web:d3b1340d8eebac0e68a5ff',
+  measurementId: 'G-6HBEW8NC2C',
 };
