@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>tm test</title>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script></head>
+<body><pre id="o">loading…</pre>
+<script>
+(async () => {
+  const o = document.getElementById('o');
+  try {
+    const m = await tf.loadLayersModel('tm/model.json');
+    const meta = await (await fetch('tm/metadata.json')).json();
+    // deterministic input: gradient in [-1,1]
+    const x = tf.tidy(() => tf.linspace(-1, 1, 224 * 224 * 3).reshape([1, 224, 224, 3]));
+    const p = m.predict(x).dataSync();
+    window.RESULT = { labels: meta.labels, probs: Array.from(p) };
+    o.textContent = JSON.stringify(window.RESULT);
+  } catch (e) { o.textContent = 'ERR ' + e; window.RESULT = { err: String(e) }; }
+})();
+</script></body></html>

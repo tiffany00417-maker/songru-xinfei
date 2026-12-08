@@ -1,0 +1,29 @@
+﻿dog saved 110 candidates 126
+rabbit saved 110 candidates 126
+cow saved 110 candidates 126
+sheep saved 110 candidates 126
+duck saved 110 candidates 156
+euploea saved 110 candidates 126
+danaus saved 110 candidates 126
+pieris saved 110 candidates 126
+kapok saved 110 candidates 126
+lavender saved 110 candidates 126
+pasture saved 110 candidates 126
+milkweed saved 110 candidates 126
+tung saved 110 candidates 126
+其他 farm species 160
+其他 people(inat) 30
+  openverse fail sky clouds 504 Server Error: Gateway Timeout for url: https://api.openverse.org/v1/images/?q=sky+clouds&page_size=12&license_type=all&mature=false
+  openverse fail blue sky 504 Server Error: Gateway Timeout for url: https://api.openverse.org/v1/images/?q=blue+sky&page_size=12&license_type=all&mature=false
+  openverse fail lawn grass field HTTPSConnectionPool(host='api.openverse.org', port=443): Read timed out. (read timeout=30)
+  openverse fail people walking park ('Connection aborted.', ConnectionResetError(10054, '遠端主機已強制關閉一個現存的連線。', None, 10054, None))
+  openverse fail family picnic 504 Server Error: Gateway Timeout for url: https://api.openverse.org/v1/images/?q=family+picnic&page_size=12&license_type=all&mature=false
+  openverse fail child playing 504 Server Error: Gateway Timeout for url: https://api.openverse.org/v1/images/?q=child+playing&page_size=12&license_type=all&mature=false
+  openverse fail restaurant table food 504 Server Error: Gateway Timeout for url: https://api.openverse.org/v1/images/?q=restaurant+table+food&page_size=12&license_type=all&mature=false
+  openverse fail barn 504 Server Error: Gateway Timeout for url: https://api.openverse.org/v1/images/?q=barn&page_size=12&license_type=all&mature=false
+  openverse fail wooden fence 504 Server Error: Gateway Timeout for url: https://api.openverse.org/v1/images/?q=wooden+fence&page_size=12&license_type=all&mature=false
+  openverse fail parking lot car 504 Server Error: Gateway Timeout for url: https://api.openverse.org/v1/images/?q=parking+lot+car&page_size=12&license_type=all&mature=false
+  openverse fail concrete floor 504 Server Error: Gateway Timeout for url: https://api.openverse.org/v1/images/?q=concrete+floor&page_size=12&license_type=all&mature=false
+  openverse fail selfie 504 Server Error: Gateway Timeout for url: https://api.openverse.org/v1/images/?q=selfie&page_size=12&license_type=all&mature=false
+  openverse fail tree forest 504 Server Error: Gateway Timeout for url: https://api.openverse.org/v1/images/?q=tree+forest&page_size=12&license_type=all&mature=false
+其他 openverse 56
