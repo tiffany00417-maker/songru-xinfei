@@ -1276,7 +1276,10 @@ function startDrag(e){
 let friendLinks = [], friendsUnwatch = null;
 const profileCache = {};
 const otherFid = l => (l.fids || []).find(x => x !== (FNCloud.user || {}).friendId) || '';
-const friendIds = () => friendLinks.map(otherFid).filter(Boolean);
+const isAccepted = l => (l.status || 'accepted') === 'accepted';
+const friendIds = () => friendLinks.filter(isAccepted).map(otherFid).filter(Boolean);
+const inRequests = () => friendLinks.filter(l => !isAccepted(l) && l.from !== (FNCloud.user || {}).uid).map(otherFid).filter(Boolean);
+const outRequests = () => friendLinks.filter(l => !isAccepted(l) && l.from === (FNCloud.user || {}).uid).map(otherFid).filter(Boolean);
 const chatSeen = () => Store.getJSON('chatSeen', {});
 function unreadOf(fid){
   const me = FNCloud.user; if(!me) return 0;
@@ -1301,7 +1304,9 @@ function startFriendWatch(){
   if(!FNCloud.user) return;
   let first = true;
   friendsUnwatch = FNCloud.watchFriends(list => {
+    const before = first ? null : inRequests();
     friendLinks = list.sort((a, b) => (b.lastAt || b.createdAt || 0) - (a.lastAt || a.createdAt || 0));
+    if(before && inRequests().some(f => !before.includes(f))) toast('有人想加你為好友！\n到好友頁看看', 2400);
     if(first){
       first = false;
       // 舊版存在自己存檔裡的好友 → 搬成雙向好友
@@ -1310,7 +1315,7 @@ function startFriendWatch(){
       old.filter(f => !have.includes(f)).forEach(f => FNCloud.addFriend(f).catch(() => {}));
       if(old.length){ Store.setJSON('friends', []); try{ localStorage.removeItem('feiniu_friendsAdded'); }catch(e){} }
     }
-    Promise.all(friendIds().map(loadProfile)).then(() => {
+    Promise.all(friendLinks.map(otherFid).filter(Boolean).map(loadProfile)).then(() => {
       if(current === 'friends') renderFriendList();
       if(current === 'chat' && !chatWith) renderChatList();
     });
@@ -1326,13 +1331,34 @@ function friendRow(f, opts = {}){
       <div class="fsub">${opts.loading ? '讀取中…' : `${esc(f.friendId)}・過關 ${f.done || 0} / ${G.levels.length}`}</div></div>
     <div class="fgo">看小窩 ›</div></div>`;
 }
+function requestRow(fid, incoming){
+  const f = profileCache[fid] || { friendId:fid };
+  const av = avatarHTML({ color:f.color || G.avatarColors[0], frame:f.frame == null ? -1 : f.frame }, true);
+  return `<div class="friend-row req-row" data-f="${esc(fid)}">
+    <div class="fav avatar">${av}</div>
+    <div class="fmeta"><div class="fname">${esc(f.name || fid)}</div>
+      <div class="fsub">${incoming ? '想加你為好友' : '已送出邀請，等對方同意'}</div></div>
+    <div class="req-btns">${incoming
+      ? '<button class="btn req-yes tap">接受</button><button class="btn ghost req-no tap">拒絕</button>'
+      : '<button class="btn ghost req-no tap">取消</button>'}</div></div>`;
+}
 function renderFriendList(){
   const me = FNCloud.user, ids = me ? friendIds() : [], demos = G.demoFriends || [];
+  const inc = me ? inRequests() : [], out = me ? outRequests() : [];
   const list = $('#friend-list');
-  list.innerHTML = (ids.length ? '' : `<div class="fr-empty">${me ? '還沒有好友～把上面的好友 ID 給朋友，<br>或在上面輸入朋友的 ID 加好友！' : ''}</div>`)
+  list.innerHTML = (inc.length ? `<div class="fr-h">好友邀請</div>` + inc.map(id => requestRow(id, true)).join('') : '')
+    + (out.length ? `<div class="fr-h">等待對方同意</div>` + out.map(id => requestRow(id, false)).join('') : '')
+    + ((inc.length || out.length) && ids.length ? `<div class="fr-h">我的好友</div>` : '')
+    + (ids.length || inc.length || out.length ? '' : `<div class="fr-empty">${me ? '還沒有好友～把上面的好友 ID 給朋友，<br>或在上面輸入朋友的 ID 送出好友邀請！' : ''}</div>`)
     + ids.map(id => friendRow(profileCache[id] || { friendId:id }, { loading:!profileCache[id] })).join('')
     + demos.map(d => friendRow(d, { demo:true })).join('');
-  $$('.friend-row', list).forEach(r => r.onclick = () => go('visit', r.dataset.f));
+  $$('.friend-row:not(.req-row)', list).forEach(r => r.onclick = () => go('visit', r.dataset.f));
+  $$('.req-row', list).forEach(r => {
+    const fid = r.dataset.f, name = (profileCache[fid] || {}).name || fid;
+    const yes = $('.req-yes', r), no = $('.req-no', r);
+    if(yes) yes.onclick = async () => { try{ await FNCloud.acceptFriend(fid); sfxGood(); toast(`和「${name}」成為好友了！`); }catch(e){ sfxBad(); toast(e.message || '失敗了，請稍後再試'); } };
+    no.onclick = async () => { try{ await FNCloud.removeFriend(fid); toast(yes ? '已拒絕邀請' : '已取消邀請'); }catch(e){ sfxBad(); toast(e.message || '失敗了，請稍後再試'); } };
+  });
   renderChatBadge();
 }
 onEnter.friends = () => {
@@ -1358,12 +1384,15 @@ async function searchFriend(){
   if(!/^user\d{5,6}$/.test(v)){ sfxBad(); toast('請輸入好友 ID\n例如 user123456'); return; }
   if(v === me.friendId){ toast('這是你自己的 ID 喔！'); return; }
   if(friendIds().includes(v)){ toast('已經是好友了'); return; }
+  if(outRequests().includes(v)){ toast('已經送出邀請了\n等對方同意喔'); return; }
   searching = true; toast('搜尋中…');
   try{
-    const pr = await FNCloud.addFriend(v);
+    const { pr, state } = await FNCloud.addFriend(v);
     profileCache[v] = pr;
     fin.value = ''; fin.blur(); syncInput(); sfxGood();
-    toast(`和「${pr.name || v}」成為好友了！\n對方的好友名單也會出現你`, 2400);
+    toast(state === 'accepted' ? `「${pr.name || v}」也邀請過你\n你們成為好友了！`
+      : state === 'already' ? '已經是好友了'
+      : `已送出好友邀請給「${pr.name || v}」\n對方同意後就會成為好友`, 2600);
     if(current === 'friends') renderFriendList();
   }catch(err){ sfxBad(); toast(err.message || '加好友失敗，請稍後再試'); }
   finally{ searching = false; }

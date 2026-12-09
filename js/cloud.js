@@ -137,6 +137,7 @@
     },
     /* ---- 好友（雙向）＋聊天 ---- */
     _links(){ return L.read('fnacct_links', {}); },
+    async getLink(pid){ return local._links()[pid] || null; },
     async addLink(pid, data){ const all = local._links(); all[pid] = Object.assign(all[pid] || {}, data, { members:data.members, fids:data.fids }); L.write('fnacct_links', all); },
     async removeLink(pid){ const all = local._links(); delete all[pid]; L.write('fnacct_links', all); const m = L.read('fnacct_msgs', {}); delete m[pid]; L.write('fnacct_msgs', m); },
     watchLinks(uid, cb){
@@ -300,6 +301,7 @@
     },
     watchCoupon(code, cb){ return F().db.collection('coupons').doc(code).onSnapshot(s => cb(s.exists ? s.data() : null), () => {}); },
     /* ---- 好友（雙向）＋聊天：links/{兩人的好友ID}，訊息在 links/{id}/msgs ---- */
+    async getLink(pid){ try{ const d = await F().db.collection('links').doc(pid).get(); return d.exists ? d.data() : null; }catch(e){ throw fbErr(e); } },
     async addLink(pid, data){ try{ await F().db.collection('links').doc(pid).set(data, { merge:true }); }catch(e){ throw fbErr(e); } },
     async removeLink(pid){ try{ await F().db.collection('links').doc(pid).delete(); }catch(e){ throw fbErr(e); } },
     watchLinks(uid, cb){
@@ -449,17 +451,32 @@
     staffLogin:(...a) => B.staffLogin(...a),
     /* ---- 好友：雙方都看得到（加好友時建立一筆兩個人共用的資料） ---- */
     pairId:fid => [me.friendId, fid].sort().join('_'),
+    // 加好友＝送出邀請（status:'pending'，from＝送邀請的人）；對方按「接受」才變成 'accepted'
+    // 舊資料沒有 status 的，當作已經是好友
     async addFriend(fid){
       if(!me) throw err('no-user', '請先登入');
       fid = String(fid || '').trim().toLowerCase();
       const pr = await B.getProfile(fid);
       if(!pr) throw err('not-found', '找不到這個好友 ID');
       if(pr.uid === me.uid) throw err('self', '這是你自己的 ID 喔！');
-      const fids = [me.friendId, fid].sort();
+      const fids = [me.friendId, fid].sort(), pid = fids.join('_');
+      const ex = await B.getLink(pid);
+      if(ex && (ex.status || 'accepted') === 'accepted') return { pr, state:'already' };
+      if(ex && ex.from !== me.uid){ await FNCloud.acceptFriend(fid, ex); return { pr, state:'accepted' }; }
+      if(ex) return { pr, state:'sent' };
       const members = fids[0] === me.friendId ? [me.uid, pr.uid] : [pr.uid, me.uid];
-      await B.addLink(fids.join('_'), { members, fids, createdAt:Date.now() });
-      return pr;
+      await B.addLink(pid, { members, fids, from:me.uid, status:'pending', createdAt:Date.now() });
+      return { pr, state:'sent' };
     },
+    /** 接受對方的好友邀請 */
+    async acceptFriend(fid, ex){
+      if(!me) throw err('no-user', '請先登入');
+      const pid = [me.friendId, fid].sort().join('_');
+      ex = ex || await B.getLink(pid);
+      if(!ex) throw err('not-found', '這個邀請已經取消了');
+      await B.addLink(pid, { members:ex.members, fids:ex.fids, from:ex.from, status:'accepted', acceptedAt:Date.now() });
+    },
+    /** 刪除好友／拒絕邀請／取消自己送出的邀請 */
     async removeFriend(fid){ if(me) await B.removeLink([me.friendId, fid].sort().join('_')); },
     /** 即時收到我的好友名單（cb 拿到 [{ id, fids, lastText, lastAt, lastFrom, ... }]） */
     watchFriends(cb){ return me ? B.watchLinks(me.uid, cb) : () => {}; },

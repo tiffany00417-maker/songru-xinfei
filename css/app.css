@@ -523,3 +523,7 @@ body:not(.debug) .debug-only{display:none!important}
 .av-grid.av .av-cell{width:calc(var(--u)*190);height:calc(var(--u)*190)}
 .av-grid.av .av-cell.on::after{inset:calc(var(--u)*-14);border-width:calc(var(--u)*7)}
 .spin.ring{width:.9em;height:.9em;border:.14em solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-.1em;box-sizing:border-box}
+/* 好友邀請 */
+.fr-h{font-size:calc(var(--u)*46);font-weight:700;color:#fff;text-shadow:0 calc(var(--u)*2) calc(var(--u)*4) rgba(0,0,0,.35);margin:calc(var(--u)*24) 0 calc(var(--u)*4)}
+.req-btns{display:flex;flex-direction:column;gap:calc(var(--u)*14);flex:none}
+.req-btns .btn{margin:0;font-size:calc(var(--u)*42);padding:calc(var(--u)*12) calc(var(--u)*34)}

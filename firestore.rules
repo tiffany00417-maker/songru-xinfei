@@ -5,6 +5,7 @@
 //   profiles  公開資料（名字、頭像、小窩擺設）：登入的人都能看（才能逛好友小窩），只有本人能改
 //   coupons   折價券：玩家自己建立，只有「服務人員帳號」能改成已兌換
 //   links     好友（兩個人共用一筆）和聊天訊息：只有這兩個人能看、能傳
+//             加好友要先送邀請（status: pending），只有被邀請的人能改成 accepted；成為好友後才能傳訊息
 //   staff     服務人員名單：只能在 Firebase 主控台手動新增，遊戲裡不能改
 rules_version = '2';
 service cloud.firestore {
@@ -31,15 +32,24 @@ service cloud.firestore {
       allow delete: if false;
     }
     // 好友（兩個人共用一筆）＋聊天訊息：只有這兩個人看得到
+    function linkStatus(d) { return d.get('status', 'accepted'); }
     match /links/{pid} {
       allow read: if signedIn() && (resource == null || request.auth.uid in resource.data.members);
-      allow create: if signedIn() && request.auth.uid in request.resource.data.members && request.resource.data.members.size() == 2;
-      allow update: if signedIn() && request.auth.uid in resource.data.members && request.resource.data.members == resource.data.members;
+      // 送出邀請：一定是 pending，而且 from 是自己
+      allow create: if signedIn() && request.auth.uid in request.resource.data.members && request.resource.data.members.size() == 2
+                    && request.resource.data.status == 'pending' && request.resource.data.from == request.auth.uid;
+      // 更新：成員和邀請人不能改；狀態只能維持不變，或由「被邀請的人」把 pending 改成 accepted
+      allow update: if signedIn() && request.auth.uid in resource.data.members && request.resource.data.members == resource.data.members
+                    && request.resource.data.get('from', null) == resource.data.get('from', null)
+                    && (linkStatus(request.resource.data) == linkStatus(resource.data)
+                        || (linkStatus(resource.data) == 'pending' && request.resource.data.status == 'accepted'
+                            && resource.data.from != request.auth.uid));
       allow delete: if signedIn() && request.auth.uid in resource.data.members;
       match /msgs/{mid} {
         allow read: if signedIn() && request.auth.uid in get(/databases/$(db)/documents/links/$(pid)).data.members;
         allow create: if signedIn() && request.resource.data.from == request.auth.uid
                       && request.auth.uid in get(/databases/$(db)/documents/links/$(pid)).data.members
+                      && linkStatus(get(/databases/$(db)/documents/links/$(pid)).data) == 'accepted'
                       && request.resource.data.text is string && request.resource.data.text.size() <= 80;
         allow update, delete: if false;
       }
