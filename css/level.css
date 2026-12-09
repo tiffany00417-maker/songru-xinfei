@@ -64,3 +64,10 @@ button.ghost{background:#fff;color:#6b5f55;border:2px dashed #8c7f73;box-shadow:
 #counter,#slots .slot{border:2px solid var(--ink)}
 #toast{background:var(--paper);color:var(--ink);border:3px solid var(--ink)}
 .fact .learn{margin-top:8px;padding-top:8px;border-top:2px dashed rgba(43,38,34,.25)}
+
+/* 電腦等寬螢幕：關卡頁跟主頁一樣是置中的手機直框（手機上不受影響） */
+@media (min-width:600px) and (min-aspect-ratio:3/4){
+  html{background:#2d2a26}
+  body{width:calc(100vh*1242/2688);width:calc(100dvh*1242/2688);margin:0 auto;position:relative;transform:translateZ(0)}
+  #toast{max-width:85%}
+}
