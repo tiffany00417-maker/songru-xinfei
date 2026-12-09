@@ -518,11 +518,9 @@ function diyCard(d){
     return;
   }
   modal(`<h2>${esc(d.name)}</h2><p style="text-align:center">${esc(d.desc)}</p>
-    <div class="box"><b>怎麼玩</b>到牧場的 DIY 手作教室，跟著老師一步一步做出${esc(d.name)}。</div>
-    <div class="btns">${fin ? '<span class="tag green" style="font-size:calc(var(--u)*48)">✓ 已完成</span>' : '<button class="btn green" id="dy-done">我做完了！</button>'}</div>`,
-  p => { const b = $('#dy-done', p); if(b) b.onclick = () => {
-    Store.setJSON('diyDone', [...new Set([...diyDone(), d.id])]); sfxGood(); closeModal(); renderDiyList();
-  }; });
+    <div class="box"><b>怎麼玩</b>規劃中</div>
+    <div class="btns">${fin ? '<span class="tag green" style="font-size:calc(var(--u)*48)">✓ 已完成</span>' : '<button class="btn" id="dy-ok">知道了</button>'}</div>`,
+  p => { const b = $('#dy-ok', p); if(b) b.onclick = closeModal; });
 }
 function renderDiyList(){ const m = $('#modal').classList.contains('on'); onEnter.diy(); if(m) $('#modal').classList.add('on'); }
 
@@ -1320,7 +1318,7 @@ function startFriendWatch(){
   });
 }
 function friendRow(f, opts = {}){
-  const av = avatarHTML({ color:f.color || G.avatarColors[0], frame:f.frame == null ? -1 : f.frame });
+  const av = avatarHTML({ color:f.color || G.avatarColors[0], frame:f.frame == null ? -1 : f.frame }, true);
   const un = unreadOf(f.friendId);
   return `<div class="friend-row tap" data-f="${esc(f.friendId)}">
     <div class="fav avatar">${av}</div>
@@ -1385,7 +1383,7 @@ onEnter.visit = async fid => {
   else if(!demo) loadProfile(fid);
   if(current !== 'visit') return;
   if(!pr){ head.innerHTML = `<div class="vh-name">找不到這位好友</div>`; return; }
-  head.innerHTML = `<div class="avatar vh-av">${avatarHTML({ color:pr.color || G.avatarColors[0], frame:pr.frame == null ? -1 : pr.frame })}</div>
+  head.innerHTML = `<div class="avatar vh-av">${avatarHTML({ color:pr.color || G.avatarColors[0], frame:pr.frame == null ? -1 : pr.frame }, true)}</div>
     <div><div class="vh-name">${esc(pr.name || fid)} 的小窩</div>
     <div class="vh-sub">${esc(pr.friendId)}・過關 ${pr.done || 0} / ${G.levels.length}${demo ? '・示範' : ''}</div></div>`;
   const room = pr.room || [];
