@@ -513,3 +513,13 @@ body:not(.debug) .debug-only{display:none!important}
 .dm-obs{font-size:calc(var(--u)*36);color:#6b5f55}
 .dm-src{font-size:calc(var(--u)*34);color:#9a8e84;margin-top:calc(var(--u)*10)}
 .dm-src a{color:#c2611f}
+
+/* ---- 第二批：頁面標題用和「牧場動物」一樣的字型 ---- */
+.page-title{position:absolute;display:flex;align-items:center;justify-content:center;font-family:var(--hand);font-weight:700;color:var(--ink);font-size:calc(var(--u)*140);letter-spacing:calc(var(--u)*10);line-height:1;pointer-events:none}
+.page-title.fr-title{justify-content:flex-start;font-size:calc(var(--u)*76);letter-spacing:calc(var(--u)*4)}
+#friend-input::placeholder{color:rgba(43,38,34,.45)}
+#coin-ic{object-fit:contain}
+.av-grid.av{grid-template-columns:repeat(4,1fr);align-content:space-evenly}
+.av-grid.av .av-cell{width:calc(var(--u)*190);height:calc(var(--u)*190)}
+.av-grid.av .av-cell.on::after{inset:calc(var(--u)*-14);border-width:calc(var(--u)*7)}
+.spin.ring{width:.9em;height:.9em;border:.14em solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-.1em;box-sizing:border-box}

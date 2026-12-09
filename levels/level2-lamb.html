@@ -6,10 +6,10 @@
 <title>第二關｜小羊餵奶站</title>
 <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
 <script src="../js/store.js"></script>
-<script src="../js/points.js"></script>
-<script src="../js/ar-common.js"></script>
+<script src="../js/points.js?v=1209b"></script>
+<script src="../js/ar-common.js?v=1209b"></script>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/level.css?v=1209">
+<link rel="stylesheet" href="../css/level.css?v=1209b">
 <style>
   /* 奶瓶溫度計 */
   #thermo{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:62px;pointer-events:none;text-align:center}
@@ -54,7 +54,7 @@
     <div class="muted">距離綿羊生態區還有</div>
     <div class="big" id="dist">定位中…</div>
     <div class="muted" id="acc"></div>
-    <p class="muted">走到綿羊生態區的小羊旁邊，關卡會自動開啟 🍼</p>
+    <p class="muted">走到綿羊生態區的小羊旁邊，關卡會自動開啟</p>
     <button class="ghost" id="btn-sim">（測試用）模擬已抵達</button>
   </div>
 </section>
@@ -62,13 +62,13 @@
 <!-- 2. 米米開場 -->
 <section id="s-intro" class="screen">
   <div class="card">
-    <div class="mimi">🐿️</div>
+    <div class="mimi"></div>
     <div class="bubble">
       咩～咩～小羊們肚子餓了！<br>
       小羊的胃很敏感，奶<b>太冷會拉肚子、太燙會燙傷</b>。<br>
       每瓶奶的溫度都不一樣，<b>有時太冰、有時太燙</b>！<br>
-      ① 看溫度計，判斷要按 <b>🔥加熱水</b> 還是 <b>❄️加冷水</b>，把溫度調到<b style="color:#2e9e2e">綠色區間</b><br>
-      ② 把<b>準心對準</b>頭上有 ⬇️ 的小羊，按 <b>🍼餵奶</b><br>
+      ① 看溫度計，判斷要按 <b>加熱水</b> 還是 <b>加冷水</b>，把溫度調到<b style="color:#2e9e2e">綠色區間</b><br>
+      ② 把<b>準心對準</b>頭上有 ⬇️ 的小羊，按 <b>餵奶</b><br>
       餵飽 <b id="need">3</b> 隻小羊就過關！
     </div>
     <button id="btn-start">開始餵小羊！</button>
@@ -78,30 +78,29 @@
 
 <!-- 3. AR HUD -->
 <div id="hud">
-  <div id="counter">🐑 <span id="fed">0</span> / <span id="total">3</span></div>
+  <div id="counter"><span id="fed">0</span> / <span id="total">3</span></div>
   <div id="reticle"></div>
   <div id="thermo">
     <div class="label">奶瓶溫度</div>
     <div class="tube"><div class="zone" id="zone"></div><div class="mark" id="mark"></div></div>
     <div class="val"><span id="temp">25</span>°C</div>
   </div>
-  <button id="btn-hot" class="water">🔥 加熱水</button>
-  <button id="btn-cold" class="water">❄️ 加冷水</button>
-  <button id="btn-feed" class="action-btn">🍼 餵奶</button>
+  <button id="btn-hot" class="water">加熱水</button>
+  <button id="btn-cold" class="water">加冷水</button>
+  <button id="btn-feed" class="action-btn">餵奶</button>
   <div id="hint">先把奶瓶溫度調到綠色區間</div>
 </div>
 
 <!-- 4. 過關 -->
 <section id="s-win" class="screen">
   <div class="card">
-    <div class="mimi">🍼🐑🍼</div>
     <h1>第二關完成！</h1>
     <p>小羊們喝得飽飽的，謝謝你～</p>
     <div class="big">+<span id="reward">1000</span> 飛牛幣</div>
     <div class="muted">目前共有 <b id="coins">0</b> 飛牛幣</div>
-    <div class="fact">🐿️ <b>米米小知識</b><br>
+    <div class="fact"><b>米米小知識</b><br>
       餵小羊的奶要調到接近羊媽媽體溫的溫度，小羊喝了才不會肚子痛。<br>
-      加熱水的時候「剛剛好就好」，不浪費熱水，也是在節省能源、愛護地球喔！  <div class="learn">📝 <b>這一關學到：</b>小羊喝的奶要溫度剛好，飼育員每天都細心照顧幼畜。</div>
+      加熱水的時候「剛剛好就好」，不浪費熱水，也是在節省能源、愛護地球喔！  <div class="learn"><b>這一關學到：</b>小羊喝的奶要溫度剛好，飼育員每天都細心照顧幼畜。</div>
     </div>
     <button id="btn-back">回到地圖</button>
   </div>
@@ -203,9 +202,9 @@ function newBottle(){
   drawTemp();
 }
 function hintForTemp(){
-  if(inRange()) hint('溫度剛剛好！把準心對準肚子餓的小羊，按 🍼 餵奶');
-  else if(temp>CONFIG.goodTemp[1]) hint('太燙了！按 ❄️ 加冷水');
-  else hint('太冰了！按 🔥 加熱水');
+  if(inRange()) hint('溫度剛剛好！把準心對準肚子餓的小羊，按「餵奶」');
+  else if(temp>CONFIG.goodTemp[1]) hint('太燙了！按「加冷水」');
+  else hint('太冰了！按「加熱水」');
 }
 function addWater(delta){
   if(!FN.running) return;
@@ -243,14 +242,14 @@ function feed(){
   if(!FN.running) return;
   if(!aimed){ toast('先把準心對準頭上有 ⬇️ 的小羊'); return; }
   const l=aimed;
-  if(temp>CONFIG.goodTemp[1]){ FN.sfxBad(); toast('好燙！小羊不敢喝 🥵 加點冷水'); l.hopAt=performance.now(); return; }
-  if(temp<CONFIG.goodTemp[0]){ FN.sfxBad(); toast('太冰了，小羊會拉肚子 🥶 加點熱水'); l.hopAt=performance.now(); return; }
+  if(temp>CONFIG.goodTemp[1]){ FN.sfxBad(); toast('好燙！小羊不敢喝，加點冷水'); l.hopAt=performance.now(); return; }
+  if(temp<CONFIG.goodTemp[0]){ FN.sfxBad(); toast('太冰了，小羊會拉肚子，加點熱水'); l.hopAt=performance.now(); return; }
 
   l.state='fed'; fedCount++;
   $('#fed').textContent=fedCount;
   l.marker.parentNode && l.marker.parentNode.removeChild(l.marker);
   FN.vibrate([40,40,40]); FN.sfxGood();
-  toast('咕嚕咕嚕～小羊喝得好開心 ❤️');
+  toast('咕嚕咕嚕～小羊喝得好開心');
   l.hopAt=performance.now();
   // 冒出愛心
   const heart=makeHeart(); heart.setAttribute('position','0 0.8 0.2'); l.pivot.appendChild(heart);

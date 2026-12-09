@@ -6,11 +6,11 @@
 <title>第五關｜牛糞變黃金</title>
 <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
 <script src="../js/store.js"></script>
-<script src="../js/points.js"></script>
-<script src="../js/ar-common.js"></script>
+<script src="../js/points.js?v=1209b"></script>
+<script src="../js/ar-common.js?v=1209b"></script>
 <script src="../js/farm-models.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/level.css?v=1209">
+<link rel="stylesheet" href="../css/level.css?v=1209b">
 <style>
   .cycle{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;margin-top:10px;font-size:13px;font-weight:700;color:var(--brown)}
   .cycle span.step{background:#fff;border-radius:10px;padding:4px 8px}
@@ -44,7 +44,7 @@
     <div class="muted">距離乳牛育成區還有</div>
     <div class="big" id="dist">定位中…</div>
     <div class="muted" id="acc"></div>
-    <p class="muted">走到乳牛育成區附近，關卡會自動開啟 🐄</p>
+    <p class="muted">走到乳牛育成區附近，關卡會自動開啟</p>
     <button class="ghost" id="btn-sim">（測試用）模擬已抵達</button>
   </div>
 </section>
@@ -52,11 +52,11 @@
 <!-- 2. 米米開場 -->
 <section id="s-intro" class="screen">
   <div class="card">
-    <div class="mimi">🐿️</div>
+    <div class="mimi"></div>
     <div class="bubble">
-      哞～乳牛吃飽便便了 💩，牛糞可不是垃圾喔！<br>
-      ① 對準地上的牛糞，按 <b>🧹鏟起來</b><br>
-      ② 轉身找到<b>黑水虻幼蟲的飼養箱</b>，對準後按 <b>📥倒進去</b><br>
+      哞～乳牛吃飽便便了 ，牛糞可不是垃圾喔！<br>
+      ① 對準地上的牛糞，按 <b>鏟起來</b><br>
+      ② 轉身找到<b>黑水虻幼蟲的飼養箱</b>，對準後按 <b>倒進去</b><br>
       ③ 看幼蟲把牛糞吃光光，變成<b>有機肥料</b>！<br>
       把 <b id="need">3</b> 堆牛糞都處理完就過關。<br>
       <span class="muted">（也可以直接用手指點畫面上的東西）</span>
@@ -68,27 +68,26 @@
 
 <!-- 3. AR HUD -->
 <div id="hud">
-  <div id="counter">🧹 鏟起 <span id="carry">0</span>　🪱 處理 <span id="done">0</span> / <span id="total">3</span></div>
+  <div id="counter">鏟起 <span id="carry">0</span>　處理 <span id="done">0</span> / <span id="total">3</span></div>
   <div id="reticle"></div>
-  <button id="btn-act" class="action-btn">🧹 鏟起來</button>
-  <div id="hint">對準地上的牛糞，按 🧹 鏟起來</div>
+  <button id="btn-act" class="action-btn">鏟起來</button>
+  <div id="hint">對準地上的牛糞，按「鏟起來」</div>
 </div>
 
 <!-- 4. 過關 -->
 <section id="s-win" class="screen">
   <div class="card">
-    <div class="mimi">🪱🌱💩</div>
     <h1>第五關完成！</h1>
     <p>牛糞都變成有機肥料了～</p>
     <div class="big">+<span id="reward">1000</span> 飛牛幣</div>
     <div class="muted">目前共有 <b id="coins">0</b> 飛牛幣</div>
-    <div class="fact">🐿️ <b>米米小知識：資源循環</b><br>
+    <div class="fact"><b>米米小知識：資源循環</b><br>
       吃牛糞的是黑水虻的<b>幼蟲</b>，牠們很會吃有機廢棄物。幼蟲吃完排出的「蟲糞沙」就是很好的有機肥料，可以拿去種牧草、種蔬菜。<br>
       飛牛牧場也會利用牛糞來改良土壤、種有機蔬菜，牛糞一點都不浪費！
       <div class="cycle">
-        <span class="step">💩 牛糞</span>→<span class="step">🪱 黑水虻幼蟲</span>→<span class="step">🌱 有機肥料</span>→<span class="step">🌿 牧草・蔬菜</span>→<span class="step">🐄 乳牛</span>
+        <span class="step">牛糞</span>→<span class="step">黑水虻幼蟲</span>→<span class="step">有機肥料</span>→<span class="step">牧草・蔬菜</span>→<span class="step">乳牛</span>
       </div>
-      <div class="learn">📝 <b>這一關學到：</b>黑水虻幼蟲能分解牛糞，讓廢棄物變成有機肥料（SDGs 12）。</div>
+      <div class="learn"><b>這一關學到：</b>黑水虻幼蟲能分解牛糞，讓廢棄物變成有機肥料（SDGs 12）。</div>
     </div>
     <button id="btn-back">回到地圖</button>
   </div>
@@ -168,7 +167,7 @@ function buildLevel(){
     setTimeout(()=>{ FN.tone(110,0.4,'sawtooth',0.1); tween(400,p=>{ const s=0.01+p; el.object3D.scale.set(s,s,s); }); }, 400+i*350);
   }
   $('#total').textContent=n; updateCounter();
-  hint('對準地上的牛糞，按 🧹 鏟起來');
+  hint('對準地上的牛糞，按「鏟起來」');
 }
 function updateCounter(){ $('#carry').textContent=carried; $('#done').textContent=processed; }
 
@@ -183,7 +182,7 @@ function updateAim(){
   aimed=(best && bestA<CONFIG.aimAngle)?best:null;
   FN.setRing(aimed?1:0);
   $('#btn-act').textContent = (aimed&&aimed.type==='bin') || (!aimed && carried>0 && !piles.some(p=>p.state==='ground'))
-    ? '📥 倒進去' : '🧹 鏟起來';
+    ? '倒進去' : '鏟起來';
 }
 
 /* ========= 動作 ========= */
@@ -208,7 +207,7 @@ function shovel(pile){
   blob.setAttribute('position',`${FN.rand(-0.05,0.05)} ${-0.02+carried*0.025} ${-0.05+FN.rand(-0.03,0.03)}`);
   $('#load').appendChild(blob);
   if(piles.some(p=>p.state==='ground')){ toast('鏟起來了！'); hint('繼續鏟，或轉身把牛糞倒進黑水虻幼蟲的飼養箱'); }
-  else { toast('牛糞都鏟起來了！'); hint('轉身找到黑水虻幼蟲的飼養箱，按 📥 倒進去'); }
+  else { toast('牛糞都鏟起來了！'); hint('轉身找到黑水虻幼蟲的飼養箱，按「倒進去」'); }
 }
 
 /* ② 倒進飼養箱 */
@@ -218,7 +217,7 @@ function pour(){
   piles.filter(p=>p.state==='carried').forEach(p=>p.state='bin');
   $('#load').innerHTML='';
   FN.vibrate([30,30]); FN.tone(200,0.2,'sawtooth',0.1);
-  toast('倒進去了！幼蟲開動囉 🪱');
+  toast('倒進去了！幼蟲開動囉');
   setMound();
   if(!eating) eatNext();
 }
@@ -246,7 +245,7 @@ function eatNext(){
 /* ④ 全部變成有機肥料 */
 function allDone(){
   FN.running=false; FN.setRing(0);
-  toast('牛糞都變成有機肥料了！🌱',2200);
+  toast('牛糞都變成有機肥料了！',2200);
   hint('幼蟲排出的「蟲糞沙」就是很棒的有機肥料');
   for(let i=0;i<3;i++){
     const f=makeFertilizer(); f.setAttribute('position',`${-0.5+i*0.5} 0 0.55`); f.setAttribute('scale','0.01 0.01 0.01');

@@ -107,20 +107,25 @@ function gain(n, why){
 /* ---------- 頭像 ---------- */
 // fit：戴頭像框時把頭像縮小，讓「頭像＋框」整個塞在原本的格子裡（主畫面左上角用，才不會壓到飛牛幣和計步條）
 function avatarHTML(p, fit){
-  let h = `<div class="av-bg" style="background:${p.color}"></div><img src="${A('avatar_face')}"><img src="${A('avatar_line')}">`;
+  const ic = /^icon:(\d)$/.exec(p.color || '');
+  let h = ic ? `<img src="${A('av_icon' + ic[1])}">`
+    : `<div class="av-bg" style="background:${p.color}"></div><img src="${A('avatar_face')}"><img src="${A('avatar_line')}">`;
   if(p.frame >= 0){
     const pad = UI._frames[p.frame].pad;
     const fr = `<img class="av-frame" src="${A('frame' + p.frame)}" style="left:${-pad*100}%;top:${-pad*100}%;width:${(1+2*pad)*100}%;height:${(1+2*pad)*100}%">`;
     if(fit){ const k = 100 / (1 + 2 * pad), o = (100 - k) / 2;
       return `<div class="av-fit" style="left:${o}%;top:${o}%;width:${k}%;height:${k}%">${h}${fr}</div>`; }
     h += fr;
+  } else if(fit){
+    return `<div class="av-fit" style="left:11%;top:11%;width:78%;height:78%">${h}</div>`;
   }
   return h;
 }
 function renderAvatars(){
   const p = profile();
   $('#top-avatar').innerHTML = avatarHTML(p, true);
-  ['#prof-avatar', '#av-preview'].forEach(s => $(s).innerHTML = avatarHTML(p));
+  $('#prof-avatar').innerHTML = avatarHTML(p);
+  $('#av-preview').innerHTML = avatarHTML(p, true);
 }
 
 /* =========================================================
@@ -245,9 +250,9 @@ let steps = stepState(), stepOn = false;
 function claimable(){ return Math.floor(steps.count / G.config.stepsPerReward) - steps.claimed; }
 function renderSteps(){
   const chip = $('#step-chip'), per = G.config.stepsPerReward, pay = G.config.coinsPerReward;
-  if(!stepOn && !DEBUG){ chip.innerHTML = `👣 <span>點我開始計步，每走 ${per} 步領 ${pay} 飛牛幣</span>`; return; }
+  if(!stepOn && !DEBUG){ chip.innerHTML = `<span>點我開始計步，每走 ${per} 步領 ${pay} 飛牛幣</span>`; return; }
   const c = claimable(), rem = per - steps.count % per;
-  chip.innerHTML = `👣 今天 <b>${steps.count}</b> 步` +
+  chip.innerHTML = `今天 <b>${steps.count}</b> 步` +
     (c > 0 ? `<span class="claim">+${c * pay} 飛牛幣 領取</span>` : `<span>・再 ${rem} 步可領 ${pay} 幣</span>`) +
     (DEBUG ? `<span class="tag">測試 +50 步</span>` : '');
 }
@@ -261,7 +266,7 @@ function maybeStepPopup(){
   stepPopped = idx;
   const amount = c * G.config.coinsPerReward;
   sfxGood();
-  modal(`<div class="step-pop"><div class="sp-feet">👣</div>
+  modal(`<div class="step-pop">
       <h2>走滿 ${c * G.config.stepsPerReward} 步了！</h2>
       <div class="sp-amount"><img src="${A('ic_coin')}">+${amount}</div>
       <p style="text-align:center">飛牛幣</p></div>
@@ -370,7 +375,7 @@ function checkinModal(){
     const d = i + 1, done = d <= doneInCycle, isToday = d === today && can, big = d === R.length;
     return `<div class="ck-day ${done ? 'done' : ''} ${isToday ? 'today' : ''} ${big ? 'big' : ''}">
       <div class="ck-d">第 ${d} 天</div>
-      <div class="ck-ic">${big ? '🎁' : `<img src="${A('ic_coin')}">`}</div>
+      <div class="ck-ic"><img src="${A('ic_coin')}"></div>
       <div class="ck-amt">+${amt}</div>
       ${done ? '<div class="ck-stamp">✓</div>' : ''}</div>`;
   }).join('');
@@ -437,7 +442,7 @@ function buildLevels(){
 onEnter.levels = () => {
   buildLevels();
   const n = Store.doneCount();
-  $('#lv-progress').innerHTML = '<span>' + (n === G.levels.length ? '六關全部完成！🎉' : `已完成 ${n} / ${G.levels.length} 關・走到該區域就會自動開啟`) + '</span>';
+  $('#lv-progress').innerHTML = '<span>' + (n === G.levels.length ? '六關全部完成！' : `已完成 ${n} / ${G.levels.length} 關・走到該區域就會自動開啟`) + '</span>';
   const firstTodo = G.levels.findIndex(L => !Store.isDone(L.id));
   const sc = $('#lv-scroll');
   requestAnimationFrame(() => {
@@ -448,11 +453,11 @@ onEnter.levels = () => {
 function levelCard(L){
   const done = Store.isDone(L.id);
   modal(`<h2>第 ${L.id} 關　${esc(L.name)}</h2>
-    <div class="sub">📍 ${esc(L.area)}${done ? '　<span class="tag green">✓ 已完成</span>' : ''}</div>
+    <div class="sub">${esc(L.area)}${done ? '　<span class="tag green">✓ 已完成</span>' : ''}</div>
     <div class="box"><b>怎麼玩</b>${esc(L.play)}</div>
-    ${done ? `<div class="box"><b>🐿️ 米米小知識</b>${esc(L.learn)}</div>` : ''}
+    ${done ? `<div class="box"><b>米米小知識</b>${esc(L.learn)}</div>` : ''}
     <p style="text-align:center;font-size:calc(var(--u)*44);color:#7a6d62">${done ? '可以再玩一次，但飛牛幣已經領過囉（重玩不會再拿到）' : `走到「${esc(L.area)}」附近，關卡會自動開啟<br>第一次過關可以拿到 <b>${G.config.levelReward || 1000}</b> 飛牛幣`}</p>
-    <div class="btns"><button class="btn ghost" id="lc-map">📍 帶我去</button><button class="btn" id="lc-go">${done ? '再玩一次' : '出發！'}</button></div>`,
+    <div class="btns"><button class="btn ghost" id="lc-map">帶我去</button><button class="btn" id="lc-go">${done ? '再玩一次' : '出發！'}</button></div>`,
   p => {
     $('#lc-go', p).onclick = () => {
       const pt = P.get(L.id), here = Nav.fix && pt.lat != null && P.distanceM(Nav.fix, pt) <= pt.radius;
@@ -474,7 +479,7 @@ function checkNewClears(){
     modal(`<img class="big-pic" src="${A('mimi')}" style="max-height:calc(var(--u)*560)">
       <h2>第 ${L.id} 關完成！</h2>
       <p style="text-align:center">獲得 <b>+${fresh.length * (G.config.levelReward || 1000)}</b> 飛牛幣，米米幫你存進錢包了～</p>
-      ${fresh.map(f => `<div class="box"><b>🐿️ 米米小知識${fresh.length > 1 ? `（第 ${f.id} 關）` : ''}</b>${esc(f.learn)}</div>`).join('')}
+      ${fresh.map(f => `<div class="box"><b>米米小知識${fresh.length > 1 ? `（第 ${f.id} 關）` : ''}</b>${esc(f.learn)}</div>`).join('')}
       ${coupons.length ? `<div class="box"><b>解鎖優惠券</b>${coupons.map(esc).join('、')}</div>` : ''}
       <div class="btns"><button class="btn" id="nc-ok">好耶！</button></div>`, p => $('#nc-ok', p).onclick = closeModal);
   }, 350);
@@ -493,9 +498,8 @@ onEnter.diy = () => {
   $('#diy-list').innerHTML = G.diy.map(d => {
     const ok = own.includes(d.id), fin = done.includes(d.id);
     return `<div class="paper diy-card tap ${ok ? '' : 'locked'}" data-id="${d.id}">
-      <div class="emo">${d.emoji}</div>
       <div><h3>${esc(d.name)}</h3><p>${esc(d.desc)}</p>
-      <div class="state">${fin ? '<span class="tag green">✓ 已完成</span>' : ok ? '<span class="tag green">已解鎖・點我看怎麼玩</span>' : `🔒 <img src="${A('ic_coin')}" style="width:calc(var(--u)*46);vertical-align:middle"> ${price} 飛牛幣解鎖`}</div></div></div>`;
+      <div class="state">${fin ? '<span class="tag green">✓ 已完成</span>' : ok ? '<span class="tag green">已解鎖・點我看怎麼玩</span>' : `<img src="${A('ic_coin')}" style="width:calc(var(--u)*46);vertical-align:middle"> ${price} 飛牛幣解鎖`}</div></div></div>`;
   }).join('');
   $$('.diy-card').forEach(c => c.onclick = () => diyCard(G.diy.find(x => x.id === c.dataset.id)));
 };
@@ -503,7 +507,7 @@ function diyCard(d){
   const price = G.config.diyPrice || 2500, ok = diyOwned().includes(d.id), fin = diyDone().includes(d.id);
   if(!ok){
     const enough = Store.getCoins() >= price;
-    modal(`<h2>${d.emoji} ${esc(d.name)}</h2><p style="text-align:center">${esc(d.desc)}</p>
+    modal(`<h2>${esc(d.name)}</h2><p style="text-align:center">${esc(d.desc)}</p>
       <div class="box"><b>解鎖這個手作體驗</b>需要 ${price} 飛牛幣（你現在有 ${Store.getCoins()} 飛牛幣）</div>
       <div class="btns"><button class="btn" id="dy-buy" ${enough ? '' : 'disabled'}>${enough ? `用 ${price} 飛牛幣解鎖` : `還差 ${price - Store.getCoins()} 飛牛幣`}</button></div>`,
     p => { const b = $('#dy-buy', p); if(b) b.onclick = () => {
@@ -513,7 +517,7 @@ function diyCard(d){
     }; });
     return;
   }
-  modal(`<h2>${d.emoji} ${esc(d.name)}</h2><p style="text-align:center">${esc(d.desc)}</p>
+  modal(`<h2>${esc(d.name)}</h2><p style="text-align:center">${esc(d.desc)}</p>
     <div class="box"><b>怎麼玩</b>到牧場的 DIY 手作教室，跟著老師一步一步做出${esc(d.name)}。</div>
     <div class="btns">${fin ? '<span class="tag green" style="font-size:calc(var(--u)*48)">✓ 已完成</span>' : '<button class="btn green" id="dy-done">我做完了！</button>'}</div>`,
   p => { const b = $('#dy-done', p); if(b) b.onclick = () => {
@@ -550,7 +554,7 @@ function couponModal({ id, title, sub, body = '', where, onDone }){
     <div class="cp-qr ${used ? 'used' : ''}" id="cp-qr">${online && !used ? qrSVG(staffUrl(code)) : ''}</div>
     <div class="code ${used ? 'used' : ''}">${code}${used ? '<span class="stamp">已兌換</span>' : ''}</div>
     <p class="cp-msg" id="cp-msg">${used ? `已於 ${esc(used)} 兌換完成` : online ? esc(where) + '<br><small>服務人員掃描 QR code 或輸入代碼，兌換後這裡會自動顯示「已兌換」</small>' : esc(where)}</p>
-    ${used ? '' : `<div class="btns"><button class="staff-link tap" id="cp-staff">🔒 服務人員在這支手機上核銷</button></div>`}
+    ${used ? '' : `<div class="btns"><button class="staff-link tap" id="cp-staff">服務人員在這支手機上核銷</button></div>`}
     ${!online && !used ? '<p class="cp-guest">登入帳號後，可以用 QR code 讓服務人員掃描兌換</p>' : ''}`,
   p => { const b = $('#cp-staff', p); if(b) b.onclick = () => staffPad(); });
   if(FNCloud.MODE === 'firebase' && online){ const b = $('#cp-staff', p); if(b) b.parentNode.remove(); }   // 雲端模式只用 QR／代碼核銷
@@ -679,8 +683,8 @@ function stylePicker(){
       <div class="sp-nm">${esc(o.name)}</div></div>`).join('');
   };
   modal(`<h2>換牆壁・地板</h2>
-    <div class="sp-h">🧱 牆壁</div><div class="sp-row">${row('wall')}</div>
-    <div class="sp-h">🟫 地板</div><div class="sp-row">${row('floor')}</div>
+    <div class="sp-h">牆壁</div><div class="sp-row">${row('wall')}</div>
+    <div class="sp-h">地板</div><div class="sp-row">${row('floor')}</div>
     <p class="sp-tip">更多牆壁、地板可以到「商店 → 家具」購買</p>`, p => {
     $$('.sp-opt', p).forEach(o => o.onclick = () => {
       applyStyle(o.dataset.k, o.dataset.s || null); sfxGood();
@@ -699,7 +703,7 @@ function itemCard(it){
   else if(it.kind) btns = roomStyle()[it.kind] === it.style ? `<button class="btn" disabled>小窩正在使用</button>` : `<button class="btn green" id="ic-style">換到我的小窩</button>`;
   else btns = `<button class="btn green" id="ic-room">${roomItems().some(q => q.id === it.id) ? '到小窩調整位置' : '去小窩擺放'}</button>`;
   modal(`${it.kind ? itemArt(it, true) : `<img class="big-pic" src="${A(it.art)}">`}<h2>${esc(it.name)}</h2>
-    <div class="sub">💰 ${it.price} 飛牛幣　｜　你有 ${coins} 幣</div>
+    <div class="sub">${it.price} 飛牛幣　｜　你有 ${coins} 幣</div>
     <div class="btns">${btns}</div>
     ${!has && coins < it.price ? '<p style="text-align:center;font-size:calc(var(--u)*42);color:#7a6d62">完成關卡、多走路，就能賺更多飛牛幣！</p>' : ''}`,
   p => {
@@ -1125,7 +1129,7 @@ function renderRoom(){
   const placed = roomItems(), own = owned().furn.filter(id => shopItem(id) && !shopItem(id).kind);
   const free = own.filter(id => !placed.some(p => p.id === id) && !(placing && placing.p.id === id));
   $('#room-tray').style.display = editing && !placing ? 'flex' : 'none';
-  $('#room-tray').innerHTML = `<div class="ti ti-style tap" id="ti-style"><span>🎨</span><small>牆壁<br>地板</small></div>` + (free.length
+  $('#room-tray').innerHTML = `<div class="ti ti-style tap" id="ti-style"><span></span><small>牆壁<br>地板</small></div>` + (free.length
     ? free.map(id => `<div class="ti tap" data-id="${id}"><img src="${A(shopItem(id).art)}"></div>`).join('')
     : `<div class="empty">${own.length ? '家具都擺好了！點家具可以再移動' : '還沒有家具，到商店逛逛吧'}</div>`);
   $('#ti-style').onclick = () => { beep(700, .05); stylePicker(); };
@@ -1337,10 +1341,9 @@ onEnter.friends = () => {
   const me = FNCloud.user;
   $('#my-fid').innerHTML = me
     ? `我的好友 ID：<b>${esc(me.friendId)}</b> <span class="tap copy-id">複製</span>`
-    : `<span class="tap" id="fr-login">🔒 登入帳號才能加好友 ›</span>`;
+    : `<span class="tap" id="fr-login">登入帳號才能加好友 ›</span>`;
   const cp = $('#my-fid .copy-id'); if(cp) cp.onclick = () => { try{ navigator.clipboard.writeText(me.friendId); toast('已複製好友 ID\n傳給朋友，他就能加你'); }catch(e){ toast(me.friendId); } };
   const fl = $('#fr-login'); if(fl) fl.onclick = () => go('login');
-  fin.placeholder = '';
   renderFriendList();
 };
 const fin = $('#friend-input');
@@ -1389,7 +1392,7 @@ onEnter.visit = async fid => {
   $('#visit-bg').innerHTML = roomSVG(pr.style, 'v' + fid);
   drawFurniture(layer, room, null);
   const isFriend = demo || (FNCloud.user && friendIds().includes(fid));
-  foot.innerHTML = (isFriend && FNCloud.user ? `<button class="btn" id="vh-chat">💬 跟${esc(pr.name || '好友')}聊天</button>` : '')
+  foot.innerHTML = (isFriend && FNCloud.user ? `<button class="btn" id="vh-chat">跟${esc(pr.name || '好友')}聊天</button>` : '')
     + (room.length ? `<div class="vh-tip">點家具會動一下喔！</div>` : `<div class="vh-tip">${esc(pr.name || '好友')}的小窩還空空的～</div>`);
   const vc = $('#vh-chat'); if(vc) vc.onclick = () => go('chat', fid);
   if(!demo && FNCloud.user && friendIds().includes(fid)){
@@ -1470,7 +1473,7 @@ function renderMsgs(pr){
     const sep = day !== lastDay ? `<div class="msg-day">${day}</div>` : ''; lastDay = day;
     const mine = m.from === me.uid, big = /^\p{Extended_Pictographic}+$/u.test(m.text) && [...m.text].length <= 3;
     return `${sep}<div class="msg ${mine ? 'mine' : ''}"><div class="bubble ${big ? 'big' : ''}">${esc(m.text)}</div><div class="mt">${fmtChatTime(m.at).replace(/^\d+\/\d+$/, '')}</div></div>`;
-  }).join('') : `<div class="msg-empty">跟${esc(pr.name || '好友')}打聲招呼吧！👋</div>`;
+  }).join('') : `<div class="msg-empty">跟${esc(pr.name || '好友')}打聲招呼吧！</div>`;
   box.scrollTop = box.scrollHeight;
 }
 // 為了安全：不能傳電話、網址、Email；不雅字會被換成＊
@@ -1552,11 +1555,11 @@ onEnter.dex = () => {
   if(Store.getJSON('dexPaid', null) === null) Store.setJSON('dexPaid', G.dex.filter(dexHas).map(e => e.id));
   buildDexTabs();
   const photos = dexPhotos(), plant = dexTab === 'plant';
-  $('#dex-page').innerHTML = `<div class="dex-head">${plant ? '🌱 牧場植物' : '🐄 牧場動物'}</div>` + G.dex.filter(e => e.tab === dexTab).map(e => {
+  $('#dex-page').innerHTML = `<div class="dex-head">${plant ? '牧場植物' : '牧場動物'}</div>` + G.dex.filter(e => e.tab === dexTab).map(e => {
     const has = dexHas(e), ph = photos[e.id];
     let pic;
     if(ph) pic = `<div class="pic photo"><img src="${ph.photo}"></div>`;
-    else if(has) pic = `<div class="pic" style="font-size:calc(var(--u)*150);filter:${BF_COLOR[e.id] || 'none'}">🦋</div>`;
+    else if(has) pic = `<div class="pic unknown">${DEX_ICONS[e.tab] || ''}</div>`;
     else pic = `<div class="pic unknown">${DEX_ICONS[e.tab] || ''}<span class="q">?</span></div>`;
     return `<div class="dex-entry ${has ? 'tap' : ''}" data-id="${e.id}">${pic}
       <div><div class="nm">${has ? esc(e.name) : '？？？'}</div>
@@ -1567,11 +1570,10 @@ onEnter.dex = () => {
 };
 function dexCard(e){
   const ph = dexPhotos()[e.id];
-  modal(`${ph ? `<img class="photo" src="${ph.photo}">` : `<div style="text-align:center;font-size:calc(var(--u)*220);filter:${BF_COLOR[e.id] || 'none'}">🦋</div>`}
+  modal(`${ph ? `<img class="photo" src="${ph.photo}">` : ''}
     <h2>${esc(e.name)}</h2>${ph ? `<div class="sub">${ph.date} 拍照收集</div>` : ''}
-    <div class="dex-mimi"><span class="mm"><img src="${A('avatar_face')}" alt=""><img src="${A('avatar_line')}" alt=""></span><p>${esc(e.info)}</p></div>
     <div class="dex-more" id="dc-more"></div>
-    <div class="btns"><button class="btn ghost" id="dc-photo">📷 ${ph ? '換一張照片' : '拍照收集'}</button><button class="btn ghost" id="dc-del">🗑 刪除</button></div>`,
+    <div class="btns"><button class="btn ghost" id="dc-photo">${ph ? '換一張照片' : '拍照收集'}</button><button class="btn ghost" id="dc-del">刪除</button></div>`,
   p => {
     $('#dc-photo', p).onclick = () => { scanFor = e.id; $('#scan-file').click(); };
     $('#dc-del', p).onclick = () => dexDelete(e);
@@ -1622,12 +1624,11 @@ async function loadDexWiki(e){
 }
 async function fillDexMore(e, box){
   if(!box || !e.sci) return;
-  box.innerHTML = `<div class="dm-load"><span class="spin">🌀</span> 正在查更多資料…</div>`;
+  box.innerHTML = `<div class="dm-load"><span class="spin ring"></span> 正在查更多資料…</div>`;
   const v = await loadDexWiki(e);
   if(!box.isConnected) return;
   if(!v){ box.innerHTML = `<div class="dm-load">連上網路後，這裡會有更多「${esc(e.name)}」的資料</div>`; return; }
-  box.innerHTML = `<div class="dm-h">📖 圖鑑資料</div>
-    <div class="dm-name">${esc(v.zh || e.name)}<i>${esc(v.sci)}</i></div>
+  box.innerHTML = `    <div class="dm-name">${esc(v.zh || e.name)}<i>${esc(v.sci)}</i></div>
     ${v.summary ? `<p class="dm-txt">${esc(v.summary)}</p>` : '<p class="dm-txt">這個物種還沒有中文維基百科介紹。</p>'}
     ${v.obs ? `<div class="dm-obs">全世界的 iNaturalist 使用者已經記錄過 ${v.obs.toLocaleString('zh-TW')} 次</div>` : ''}
     <div class="dm-src">資料來源：<a href="https://www.inaturalist.org/taxa/${v.id}" target="_blank" rel="noopener">iNaturalist</a>${v.wiki ? ` / <a href="${esc(v.wiki)}" target="_blank" rel="noopener">Wikipedia</a>` : ' / Wikipedia'}（CC BY-SA）</div>`;
@@ -1637,7 +1638,7 @@ $('#btn-scan').onclick = () => {
   scanFor = null;
   modal(`<img class="big-pic" src="${A('mimi')}" style="max-height:calc(var(--u)*480)">
     <h2>拍照收集</h2><p style="text-align:center">在牧場看到動物或植物，<br>拍一張清楚的照片，米米會幫你認認看！</p>
-    <div class="btns"><button class="btn" id="sc-go">📷 拍照</button></div>
+    <div class="btns"><button class="btn" id="sc-go">拍照</button></div>
     <p style="text-align:center;font-size:calc(var(--u)*38);color:#9a8e84">拍的照片只存在你的圖鑑裡</p>`,
   p => $('#sc-go', p).onclick = () => $('#scan-file').click());
 };
@@ -1647,7 +1648,7 @@ $('#scan-file').onchange = async e => {
   try{ im = await loadImage(f); }catch(err){ modal('<h2>讀不到這張照片</h2><p>換一張試試看</p>'); return; }
   const thumb = squareThumb(im, 320);
   if(scanFor){ const id = scanFor; scanFor = null; saveDex(id, thumb); return; }
-  modal(`<h2><span class="spin">🌀</span> 米米辨識中…</h2><p style="text-align:center" id="sc-msg">第一次要下載辨識模型，請稍等一下</p>`);
+  modal(`<h2><span class="spin ring"></span> 米米辨識中…</h2><p style="text-align:center" id="sc-msg">第一次要下載辨識模型，請稍等一下</p>`);
   let guess = null;
   try{ guess = await classify(im); }catch(err){ console.warn(err); }
   scanResult(thumb, guess);
@@ -1747,7 +1748,7 @@ function scanResult(thumb, guess){
         : maybe.length ? `<h2>米米不太確定…是哪一個呢？</h2><div class="choice">${maybe.map(x => `<button class="btn" data-id="${x.id}">${esc(x.name)}</button>`).join('')}</div>
            <p style="text-align:center;font-size:calc(var(--u)*42);color:#7a6d62">都不是的話，從下面選：</p>`
         : `<h2>${guess && guess.butterfly ? '是蝴蝶！是哪一種呢？' : guess && guess.plant ? '是植物！是哪一種呢？' : '米米認不出來…這是什麼呢？'}</h2>`}
-    ${plantFirst ? group('🌱 植物', plants) + group('🐄 動物', animals) : group('🐄 動物', animals) + group('🌱 植物', plants)}
+    ${plantFirst ? group('植物', plants) + group('動物', animals) : group('動物', animals) + group('植物', plants)}
     <div class="btns"><button class="btn ghost" id="sc-again">重拍</button></div>`,
   p => {
     $$('[data-id]', p).forEach(b => b.onclick = () => saveDex(b.dataset.id, thumb));
@@ -1777,7 +1778,7 @@ onEnter.profile = () => {
   const n = Store.doneCount(), used = couponsUsed();
   $('#coupon-list').innerHTML = G.coupons.map(c =>
     `<div class="coupon tap ${n >= c.need ? '' : 'locked'} ${used[c.id] ? 'is-used' : ''}" data-id="${c.id}">${esc(c.name)}
-      <small>${used[c.id] ? '✓ 已使用' : n >= c.need ? esc(c.desc) + '・點我出示' : `🔒 完成 ${c.need} 關解鎖（目前 ${n} 關）`}</small></div>`).join('');
+      <small>${used[c.id] ? '✓ 已使用' : n >= c.need ? esc(c.desc) + '・點我出示' : `完成 ${c.need} 關解鎖（目前 ${n} 關）`}</small></div>`).join('');
   $$('.coupon').forEach(el => el.onclick = () => {
     const c = G.coupons.find(x => x.id === el.dataset.id);
     if(n < c.need){ sfxBad(); toast(`再完成 ${c.need - n} 關就能解鎖！`); return; }
@@ -1810,15 +1811,15 @@ onEnter.avatar = () => {
     const l = img(n, null, 'av-lbl'); l.style.pointerEvents = 'none';
     l.style.opacity = (i === 0) === isAv ? 1 : .45; $('#s-avatar').appendChild(l);
   });
-  const g = $('#av-grid'); g.innerHTML = ''; g.classList.toggle('fr', !isAv);
-  const opts = isAv ? G.avatarColors.map(c => ({ color:c, frame:p.frame })) : [-1, 0, 1, 2, 3].map(f => ({ color:p.color, frame:f }));
+  const g = $('#av-grid'); g.innerHTML = ''; g.classList.toggle('fr', !isAv); g.classList.toggle('av', isAv);
+  const opts = isAv ? [...G.avatarColors, 'icon:0', 'icon:1', 'icon:2', 'icon:3'].map(c => ({ color:c, frame:-1 })) : [-1, 0, 1, 2, 3].map(f => ({ color:p.color, frame:f }));
   opts.forEach(o => {
     const cell = document.createElement('div');
     const on = isAv ? o.color === p.color : o.frame === p.frame;
     cell.className = 'av-cell avatar tap' + (on ? ' on' : '');
     cell.style.position = 'relative';
     cell.innerHTML = avatarHTML({ ...p, ...o });
-    cell.onclick = () => { saveProfile({ ...profile(), ...o }); beep(800, .06); onEnter.avatar(); };
+    cell.onclick = () => { saveProfile(isAv ? { ...profile(), color:o.color } : { ...profile(), frame:o.frame }); beep(800, .06); onEnter.avatar(); };
     g.appendChild(cell);
   });
 };
@@ -2025,10 +2026,10 @@ function renderMap(){
   }else me.style.display = 'none';
 
   let html;
-  if(!G.levels.some(L => !Store.isDone(L.id)) && !Nav.target) html = '<b>六關全部完成了！🎉</b><br>到個人資料兌換免費鮮奶吧';
+  if(!G.levels.some(L => !Store.isDone(L.id)) && !Nav.target) html = '<b>六關全部完成了！</b><br>到個人資料兌換免費鮮奶吧';
   else if(Nav.err) html = `<b>${esc(Nav.err)}</b><br><span class="tap link" id="nav-retry">再試一次</span>`;
-  else if(Nav.watch === null && !Nav.sim) html = `<b>開啟定位，看看你在哪裡</b><br><span class="tap link" id="nav-retry">📍 開啟定位</span>`;
-  else if(!Nav.fix) html = '<b><span class="spin">🌀</span> 定位中…</b><br>第一次可能要等 10 幾秒，到空曠的地方比較快';
+  else if(Nav.watch === null && !Nav.sim) html = `<b>開啟定位，看看你在哪裡</b><br><span class="tap link" id="nav-retry">開啟定位</span>`;
+  else if(!Nav.fix) html = '<b><span class="spin ring"></span> 定位中…</b><br>第一次可能要等 10 幾秒，到空曠的地方比較快';
   else if(!TF) html = '<b>地圖還沒校正</b><br>js/points.js 至少要有 3 個點的座標';
   else if(pos && pos.far) html = `<b>你目前不在牧場裡</b><br>離最近的關卡約 ${fmtDist(pos.far)}，到了園區就會顯示位置`;
   else if(t){
@@ -2191,7 +2192,7 @@ $('#lg-guest').onclick = () => {
 
 function renderAccountBox(){
   const box = $('#prof-acct'), me = FNCloud.user;
-  const st = { saving:'☁ 儲存中…', saved:'☁ 已存到帳號', error:'⚠ 還沒存到雲端（連上網路會自動再存）', loading:'☁ 讀取中…' }[FNCloud.status] || '';
+  const st = { saving:'儲存中…', saved:'已存到帳號', error:'還沒存到雲端（連上網路會自動再存）', loading:'讀取中…' }[FNCloud.status] || '';
   box.innerHTML = me
     ? `<div class="acct-line"><b>${esc(me.label)}</b><span class="acct-st">${st}</span></div>
        <button class="tap acct-btn" id="acct-out">登出</button>`

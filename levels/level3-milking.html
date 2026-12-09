@@ -6,11 +6,11 @@
 <title>第三關｜牛媽媽擠ㄋㄟㄋㄟ</title>
 <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
 <script src="../js/store.js"></script>
-<script src="../js/points.js"></script>
-<script src="../js/ar-common.js"></script>
+<script src="../js/points.js?v=1209b"></script>
+<script src="../js/ar-common.js?v=1209b"></script>
 <script src="../js/farm-models.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/level.css?v=1209">
+<link rel="stylesheet" href="../css/level.css?v=1209b">
 <style>
   .hand{position:absolute;bottom:calc(96px + env(safe-area-inset-bottom));pointer-events:auto;margin:0;width:42%;padding:18px 0;font-size:18px;box-shadow:0 4px 14px rgba(0,0,0,.3);transition:transform .08s}
   .hand:active{transform:scale(.94)}
@@ -42,7 +42,7 @@
     <div class="muted">距離乳牛媽媽的家還有</div>
     <div class="big" id="dist">定位中…</div>
     <div class="muted" id="acc"></div>
-    <p class="muted">走到乳牛媽媽的家附近，關卡會自動開啟 🐄</p>
+    <p class="muted">走到乳牛媽媽的家附近，關卡會自動開啟</p>
     <button class="ghost" id="btn-sim">（測試用）模擬已抵達</button>
   </div>
 </section>
@@ -50,12 +50,12 @@
 <!-- 2. 米米開場 -->
 <section id="s-intro" class="screen">
   <div class="card">
-    <div class="mimi">🐿️</div>
+    <div class="mimi"></div>
     <div class="bubble">
-      歡迎來到<b>乳牛媽媽的家</b>！今天要請你幫牛媽媽擠ㄋㄟㄋㄟ 🥛<br>
-      擠奶的祕訣是：手比出 <b>👌 OK 手勢</b>，握住乳頭用力擠！<br>
+      歡迎來到<b>乳牛媽媽的家</b>！今天要請你幫牛媽媽擠ㄋㄟㄋㄟ<br>
+      擠奶的祕訣是：手比出 <b>OK 手勢</b>，握住乳頭用力擠！<br>
       ① 把鏡頭對準牛媽媽的乳房<br>
-      ② <b>左手、右手輪流</b>按下面的 👌 按鈕<br>
+      ② <b>左手、右手輪流</b>按下面的按鈕<br>
       &nbsp;&nbsp;&nbsp;&nbsp;（同一隻手一直擠是擠不出來的喔）<br>
       把桶子裝滿就過關！
     </div>
@@ -66,28 +66,26 @@
 
 <!-- 3. AR HUD -->
 <div id="hud">
-  <div id="counter">🥛 <span id="milk">0</span> / <span id="goal">12</span></div>
+  <div id="counter"><span id="milk">0</span> / <span id="goal">12</span></div>
   <div id="reticle"></div>
-  <button id="btn-left" class="hand">👌 左手</button>
-  <button id="btn-right" class="hand">右手 👌</button>
+  <button id="btn-left" class="hand">左手</button>
+  <button id="btn-right" class="hand">右手</button>
   <div id="hint">把鏡頭對準牛媽媽的乳房</div>
 </div>
 
 <!-- 4. 過關 -->
 <section id="s-win" class="screen">
   <div class="card">
-    <div class="mimi">🥛🐄🥛</div>
     <h1>第三關完成！</h1>
-    <p>桶子裝滿了，牛媽媽說謝謝你～哞！</p>
     <div class="big">+<span id="reward">1000</span> 飛牛幣</div>
     <div class="muted">目前共有 <b id="coins">0</b> 飛牛幣</div>
-    <div class="fact">🐿️ <b>米米小知識：飛牛牧場的兩種乳牛</b>
+    <div class="fact"><b>米米小知識：飛牛牧場的兩種乳牛</b>
       <div class="breeds">
         <div><b>荷蘭牛</b><br>身上是黑白斑點，是最常見的乳牛。</div>
         <div><b>娟姍牛</b><br>全身是黃褐色，個子比較小。</div>
       </div>
       在牧場擠牛奶前要先洗手消毒，再比 OK 手勢輕輕用力擠，牛媽媽才會舒服喔！
-      <div class="learn">📝 <b>這一關學到：</b>一杯鮮奶背後有酪農的辛苦，要飲水思源、珍惜食物。</div>
+      <div class="learn"><b>這一關學到：</b>一杯鮮奶背後有酪農的辛苦，要飲水思源、珍惜食物。</div>
     </div>
     <button id="btn-back">回到地圖</button>
   </div>
@@ -125,8 +123,8 @@ function buildLevel(){
   world.appendChild(pivot);
   $('#goal').textContent=CONFIG.milkNeed; $('#milk').textContent=0;
   markNext(null);
-  toast(`今天的牛媽媽是${BREEDS[breed]} 🐄`, 2200);
-  hint('把鏡頭對準牛媽媽的乳房，左右手輪流按 👌');
+  toast(`今天的牛媽媽是${BREEDS[breed]}`, 2200);
+  hint('把鏡頭對準牛媽媽的乳房，左右手輪流按按鈕');
 }
 
 /* ========= 對準乳房 ========= */
@@ -154,7 +152,7 @@ function squeeze(hand){
   if(!aimed){ toast('先把鏡頭對準牛媽媽的乳房'); return; }
   if(hand===lastHand){
     FN.sfxBad(); FN.vibrate(80);
-    toast(`換${hand==='left'?'右':'左'}手擠擠看 👌`);
+    toast(`換${hand==='left'?'右':'左'}手擠擠看`);
     return;
   }
   lastHand=hand; milk++;
@@ -164,7 +162,7 @@ function squeeze(hand){
   squirt(hand);
   if(milk>=CONFIG.milkNeed){
     FN.running=false; FN.setRing(0);
-    setTimeout(()=>{ FN.tone(130,0.8,'sawtooth',0.12); toast('哞～桶子裝滿了！🥛',2000); }, 400);
+    setTimeout(()=>{ FN.tone(130,0.8,'sawtooth',0.12); toast('哞～桶子裝滿了！',2000); }, 400);
     setTimeout(FN.finishLevel, 2200);
   }else if(milk===Math.floor(CONFIG.milkNeed/2)){
     hint('很好！擠到一半了，繼續左右輪流');

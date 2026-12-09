@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=1209">
+<link rel="stylesheet" href="css/app.css?v=1209b">
 </head>
 <body>
 <div id="stage">
@@ -48,7 +48,7 @@
 
       <!-- 第一次登入：取暱稱 -->
       <form class="lg-pane" id="lg-name-pane" hidden onsubmit="return false">
-        <div class="lg-welcome">🎉 歡迎來到飛牛牧場！</div>
+        <div class="lg-welcome">歡迎來到飛牛牧場！</div>
         <div id="lg-who"></div>
         <label>幫自己取個暱稱<input id="lg-name" maxlength="10" placeholder="遊戲裡顯示的名字"></label>
         <button class="btn lg-go" id="lg-name-go" type="submit">開始玩！</button>
@@ -70,7 +70,7 @@
     <img class="u tap" data-ui="bubble" id="bubble">
     <div class="u tap" id="bubble-text" data-xy="110,490,1010,470"></div>
     <div class="u tap" id="step-chip" data-xy="70,330,0,110"></div>
-    <img class="u tap" data-ui="btn_map" id="btn-map">
+    <img class="u tap" data-ui="btn_map" id="btn-map" style="z-index:3">
     <div class="u tap" id="ck-btn" data-xy="1072,330,130,130"><svg viewBox="0 0 48 48"><g stroke="#2b2622" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"><rect x="7" y="10" width="34" height="31" rx="5" fill="#fff"/><path d="M7 19h34" /><rect x="7" y="10" width="34" height="9" rx="4" fill="#e8806a"/><path d="M16 6v8M32 6v8" fill="none"/></g><path d="M17 29.5l4.5 4.5 9-9" fill="none" stroke="#5c8a3a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>簽到</span></div>
   </section>
 
@@ -112,9 +112,10 @@
   <section class="scr" id="s-friends">
     <img class="bg" data-src="bg_friends">
     <img class="u" data-ui="friend_search">
-    <div class="u tap" id="friend-go" data-xy="55,420,190,195" role="button" aria-label="搜尋好友"></div>
-    <input id="friend-input" class="u" data-xy="250,470,880,95" placeholder="" maxlength="12" enterkeyhint="search" autocomplete="off">
-    <div id="my-fid" class="u" data-xy="70,630,1110,80"></div>
+    <div class="u tap" id="friend-go" data-xy="95,447,140,140" role="button" aria-label="搜尋好友"><svg viewBox="0 0 48 48" width="100%" height="100%"><circle cx="20" cy="20" r="11" fill="none" stroke="#2b2622" stroke-width="4.2"/><path d="M28.5 28.5 L39 39" stroke="#2b2622" stroke-width="5" stroke-linecap="round"/></svg></div>
+    <div class="u page-title fr-title" data-xy="245,447,340,140">添加好友</div>
+    <input id="friend-input" class="u" data-xy="600,470,540,95" placeholder="輸入好友 ID" maxlength="12" enterkeyhint="search" autocomplete="off">
+    <div id="my-fid" class="u" data-xy="70,632,1110,80"></div>
     <div id="friend-list" class="u" data-xy="70,730,1110,1610"></div>
     <div class="u tap" id="chat-btn" data-xy="1010,2140,190,190"><svg viewBox="0 0 48 48"><g stroke="#2b2622" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"><path d="M8 12 Q8 6 14 6 H34 Q40 6 40 12 V26 Q40 32 34 32 H22 L13 40 L15 32 H14 Q8 32 8 26Z" fill="#fff"/></g><circle cx="17" cy="19" r="2.6" fill="#2b2622"/><circle cx="24" cy="19" r="2.6" fill="#2b2622"/><circle cx="31" cy="19" r="2.6" fill="#2b2622"/></svg><span>聊天</span><b class="chat-badge" style="display:none"></b></div>
   </section>
@@ -155,9 +156,9 @@
   <section class="scr" id="s-profile">
     <img class="bg" data-src="bg_profile">
     <div class="u tap back" data-xy="70,110,400,110" data-go="home">‹ 返回</div>
-    <img class="u" data-ui="profile_title">
-    <div class="u tap avatar" id="prof-avatar" data-xy="436,770,370,371"></div>
-    <div class="u tap badge" data-xy="770,1060,78,78" id="prof-av-badge"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12a7 7 0 1 1-2.05-4.95"/><path d="M17.5 3.5v4h-4"/></svg></div>
+    <div class="u page-title" data-xy="100,430,1042,190">個人資料</div>
+    <div class="u tap avatar" id="prof-avatar" data-xy="466,745,310,310"></div>
+    <div class="u tap badge" data-xy="740,985,78,78" id="prof-av-badge"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12a7 7 0 1 1-2.05-4.95"/><path d="M17.5 3.5v4h-4"/></svg></div>
     <div class="u prof-name" id="prof-name" data-xy="100,1230,1042,130"></div>
     <div class="u" style="color:#fff;text-align:center;font-size:calc(var(--u)*42);opacity:.85" id="prof-id" data-xy="100,1365,1042,70"></div>
     <div id="prof-acct" class="u" data-xy="100,1440,1042,140"></div>
@@ -169,11 +170,10 @@
     <img class="bg" data-src="bg_avatar">
     <div class="u tap back" data-xy="70,110,400,110" data-go="profile">‹ 返回</div>
     <img class="u" data-ui="av_panel">
-    <div class="u avatar" id="av-preview" data-xy="383,377,513,515"></div>
+    <div class="u avatar" id="av-preview" data-xy="421,290,400,400"></div>
     <div class="av-grid u" id="av-grid" data-xy="110,880,1020,1150"></div>
     <div class="u av-tab tap" id="av-tab-av" data-xy="71,2137,548,171"><img></div>
     <div class="u av-tab tap" id="av-tab-fr" data-xy="602,2137,563,172"><img></div>
-    <img class="u" id="av-label" style="pointer-events:none">
   </section>
 
   <!-- ============ 地圖 ============ -->
@@ -190,15 +190,16 @@
     </div>
     <div class="u map-tools" data-xy="760,40,440,130">
       <button class="tool tap" id="btn-sim-off" style="display:none">取消模擬</button>
-      <button class="tool tap" id="btn-compass">🧭 指南針</button>
-      <button class="tool tap debug-only" id="btn-collect">📍 採集</button>
+      <button class="tool tap" id="btn-compass">指南針</button>
+      <button class="tool tap debug-only" id="btn-collect">採集</button>
     </div>
   </section>
 
   <!-- ============ 上方列＋下方分頁（多個畫面共用） ============ -->
   <div id="chrome">
-    <div class="u tap avatar" id="top-avatar" data-ui-box="avatar_line"></div>
+    <div class="u tap avatar" id="top-avatar" data-xy="36,62,270,270"></div>
     <img class="u tap" data-ui="coin_pill" id="coin-pill">
+    <img class="u" id="coin-ic" data-src="ic_coin" data-xy="342,150,110,110">
     <div id="coins" class="u" data-xy="458,150,240,110">0</div>
     <img class="u tap" data-ui="menu_closed" id="menu-btn">
     <div id="dropdown">
@@ -220,13 +221,13 @@
 <script src="js/firebase-config.js"></script>
 <script src="js/vendor/qrcode.js"></script>
 <script src="js/store.js"></script>
-<script src="js/ui-boxes.js?v=1209"></script>
+<script src="js/ui-boxes.js?v=1209b"></script>
 <script src="js/points.js"></script>
-<script src="js/data.js?v=1209"></script>
+<script src="js/data.js?v=1209b"></script>
 <script src="js/cloud.js"></script>
-<script src="js/app.js?v=1209"></script>
+<script src="js/app.js?v=1209b"></script>
 <script type="importmap">{"imports":{"three":"./js/vendor/three/three.module.min.js","three/addons/":"./js/vendor/three/"}}</script>
-<script type="module" src="js/mimi3d.js?v=1209"></script>
+<script type="module" src="js/mimi3d.js?v=1209b"></script>
 <!--
   關卡清單（保留給舊版連結與檢查用）：
   levels/level1-rabbit.html levels/level2-lamb.html levels/level3-milking.html

@@ -187,9 +187,9 @@
       ex.onclick=()=>{ FN.stopCamera && FN.stopCamera(); location.href='../index.html#levels'; };
       document.body.appendChild(ex);
     }
-    // 開場的松鼠 emoji 換成米米的圖
+    // 開場放米米的圖
     document.querySelectorAll('.mimi').forEach(m=>{
-      if(m.textContent.trim()==='🐿️') m.innerHTML='<img src="../assets/ui/mimi.webp" alt="米米" style="height:150px">';
+      if(!m.textContent.trim() && !m.children.length) m.innerHTML='<img src="../assets/ui/mimi.webp" alt="米米" style="height:150px">';
     });
     // 網址加 ?skipgps 可直接跳過 GPS（電腦測試用）
     // 座標以 js/points.js 為準（手機上採集過的座標也會套用）；關卡內的 CONFIG.checkpoint 只是備用

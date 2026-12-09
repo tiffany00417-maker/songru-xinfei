@@ -6,10 +6,10 @@
 <title>第一關｜兔兔找找看</title>
 <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
 <script src="../js/store.js"></script>
-<script src="../js/points.js"></script>
-<script src="../js/ar-common.js"></script>
+<script src="../js/points.js?v=1209b"></script>
+<script src="../js/ar-common.js?v=1209b"></script>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/level.css?v=1209">
+<link rel="stylesheet" href="../css/level.css?v=1209b">
 </head>
 <body>
 
@@ -37,7 +37,7 @@
     <div class="muted">距離兔寶寶的家還有</div>
     <div class="big" id="dist">定位中…</div>
     <div class="muted" id="acc"></div>
-    <p class="muted">走到兔寶寶的家附近，關卡會自動開啟 🐰</p>
+    <p class="muted">走到兔寶寶的家附近，關卡會自動開啟</p>
     <button class="ghost" id="btn-sim">（測試用）模擬已抵達</button>
   </div>
 </section>
@@ -45,12 +45,12 @@
 <!-- 2. 米米開場 -->
 <section id="s-intro" class="screen">
   <div class="card">
-    <div class="mimi">🐿️</div>
+    <div class="mimi"></div>
     <div class="bubble">
       嗨！我是導遊<b>松鼠米米</b>～<br>
       兔寶寶的家裡的兔兔們都躲進洞裡了！<br>
       ① 轉動手機，把<b>準心對準兔子洞</b>看一下<br>
-      ② 找到兔兔後，<b>往上滑</b>丟胡蘿蔔餵牠 🥕<br>
+      ② 找到兔兔後，<b>往上滑</b>丟胡蘿蔔餵牠<br>
       餵飽 <b id="need">3</b> 隻兔兔就過關囉！
     </div>
     <button id="btn-start">開始找兔兔！</button>
@@ -60,23 +60,22 @@
 
 <!-- 3. AR HUD -->
 <div id="hud">
-  <div id="counter">🐰 <span id="fed">0</span> / <span id="total">3</span></div>
+  <div id="counter"><span id="fed">0</span> / <span id="total">3</span></div>
   <div id="reticle"></div>
-  <button id="btn-carrot" class="action-btn">🥕 丟胡蘿蔔</button>
+  <button id="btn-carrot" class="action-btn">丟胡蘿蔔</button>
   <div id="hint">轉動手機找找看地上的兔子洞</div>
 </div>
 
 <!-- 4. 過關 -->
 <section id="s-win" class="screen">
   <div class="card">
-    <div class="mimi">🎉🐰🎉</div>
     <h1>第一關完成！</h1>
     <p>兔兔們都吃飽了，謝謝你～</p>
     <div class="big">+<span id="reward">1000</span> 飛牛幣</div>
     <div class="muted">目前共有 <b id="coins">0</b> 飛牛幣</div>
-    <div class="fact">🐿️ <b>米米小知識</b><br>
+    <div class="fact"><b>米米小知識</b><br>
       兔子的牙齒一輩子都會長，要靠啃牧草、胡蘿蔔磨牙。看到兔兔時放輕腳步、小聲說話，牠們才不會被嚇到喔！
-      <div class="learn">📝 <b>這一關學到：</b>兔子天性警覺、喜歡躲在洞裡。親近牠們要「不驚擾、適量餵」。</div></div>
+      <div class="learn"><b>這一關學到：</b>兔子天性警覺、喜歡躲在洞裡。親近牠們要「不驚擾、適量餵」。</div></div>
     <button id="btn-back">回到地圖</button>
   </div>
 </section>
@@ -175,8 +174,8 @@ function reveal(h){
     const o=h.rabbit.object3D; o.visible=true;
     tween(450, p=>{ const e=1-Math.pow(1-p,3); o.position.y=-1+e*1.08; }, ()=>tween(150,p=>{o.position.y=0.08-0.08*p;}));
     FN.sfxGood();
-    toast('找到兔兔了！🐰');
-    hint('往上滑動，把胡蘿蔔丟給兔兔 🥕');
+    toast('找到兔兔了！');
+    hint('往上滑動，把胡蘿蔔丟給兔兔');
   }else{
     h.state='empty';
     h.el.querySelector('.pit').setAttribute('color','#7a6a55');
@@ -213,7 +212,7 @@ function fed(h){
   h.state='fed'; fedCount++;
   $('#fed').textContent=fedCount;
   FN.vibrate([40,40,40]); FN.sfxGood();
-  toast('兔兔吃得好開心 ❤️');
+  toast('兔兔吃得好開心');
   const o=h.rabbit.object3D; o.rotation.z=0;
   tween(900, p=>{ o.position.y=Math.abs(Math.sin(p*Math.PI*3))*0.3; });
   if(fedCount>=CONFIG.rabbitCount){ FN.running=false; setTimeout(FN.finishLevel,1300); }

@@ -6,10 +6,10 @@
 <title>第四關｜鴨鴨過橋音樂會</title>
 <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
 <script src="../js/store.js"></script>
-<script src="../js/points.js"></script>
-<script src="../js/ar-common.js"></script>
+<script src="../js/points.js?v=1209b"></script>
+<script src="../js/ar-common.js?v=1209b"></script>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/level.css?v=1209">
+<link rel="stylesheet" href="../css/level.css?v=1209b">
 <style>
   /* 旋律譜 */
   #melody{position:absolute;top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:6px;background:rgba(255,248,231,.92);padding:8px 10px;border-radius:16px}
@@ -46,7 +46,7 @@
     <div class="muted">距離水域生態區還有</div>
     <div class="big" id="dist">定位中…</div>
     <div class="muted" id="acc"></div>
-    <p class="muted">走到水域生態區的水池旁，關卡會自動開啟 🦆</p>
+    <p class="muted">走到水域生態區的水池旁，關卡會自動開啟</p>
     <button class="ghost" id="btn-sim">（測試用）模擬已抵達</button>
   </div>
 </section>
@@ -54,42 +54,41 @@
 <!-- 2. 米米開場 -->
 <section id="s-intro" class="screen">
   <div class="card">
-    <div class="mimi">🐿️</div>
+    <div class="mimi"></div>
     <div class="bubble">
       呱呱～小鴨想過橋回到池塘對面的家！<br>
       牠只聽得懂<b>音樂</b>，你的四周有 4 個鈴鐺：<br>
       <b style="color:#e74c3c">Do</b>、<b style="color:#f39c12">Re</b>、<b style="color:#d4ac0d">Mi</b>、<b style="color:#27ae60">Fa</b><br>
-      ① 按 <b>🔊聽旋律</b>，仔細聽是哪幾個音（題目是祕密喔！）<br>
-      ② 轉身找到對的鈴鐺，<b>準心對準</b>後按 <b>🔔敲鈴鐺</b>（或直接點鈴鐺）<br>
+      ① 按 <b>聽旋律</b>，仔細聽是哪幾個音（題目是祕密喔！）<br>
+      ② 轉身找到對的鈴鐺，<b>準心對準</b>後按 <b>敲鈴鐺</b>（或直接點鈴鐺）<br>
       每敲對一個音，小鴨就往前走一步！<br>
       同一個音連續敲錯 2 次，米米會偷偷告訴你答案～
     </div>
     <button id="btn-start">開始音樂會！</button>
-    <p class="muted">會請求開啟相機與動作感測，請打開手機聲音 🔊</p>
+    <p class="muted">會請求開啟相機與動作感測，請打開手機聲音</p>
   </div>
 </section>
 
 <!-- 3. AR HUD -->
 <div id="hud">
-  <div id="counter">🦆 <span id="step">0</span> / <span id="len">7</span></div>
+  <div id="counter"><span id="step">0</span> / <span id="len">7</span></div>
   <div id="melody"></div>
   <div id="reticle"></div>
-  <button id="btn-ring" class="action-btn">🔔 敲鈴鐺</button>
-  <button id="btn-listen">🔊 聽旋律</button>
-  <div id="hint">先按 🔊 聽一次旋律</div>
+  <button id="btn-ring" class="action-btn">敲鈴鐺</button>
+  <button id="btn-listen">聽旋律</button>
+  <div id="hint">先按「聽旋律」聽一次</div>
 </div>
 
 <!-- 4. 過關 -->
 <section id="s-win" class="screen">
   <div class="card">
-    <div class="mimi">🦆🎵🦆</div>
     <h1>第四關完成！</h1>
     <p>小鴨跟著你的音樂，平安過橋回家了～</p>
     <div class="big">+<span id="reward">1000</span> 飛牛幣</div>
     <div class="muted">目前共有 <b id="coins">0</b> 飛牛幣</div>
-    <div class="fact">🐿️ <b>米米小知識</b><br>
+    <div class="fact"><b>米米小知識</b><br>
       池塘是鴨子的家，牠們在水裡游泳、找食物。<br>
-      不在水池邊亂丟垃圾、不把飲料倒進水裡，乾淨的水才能讓鴨鴨和其他小動物健康長大喔！  <div class="learn">📝 <b>這一關學到：</b>安靜聆聽環境的聲音，用耐心、不強迫的方式和水鳥相處。</div>
+      不在水池邊亂丟垃圾、不把飲料倒進水裡，乾淨的水才能讓鴨鴨和其他小動物健康長大喔！  <div class="learn"><b>這一關學到：</b>安靜聆聽環境的聲音，用耐心、不強迫的方式和水鳥相處。</div>
     </div>
     <button id="btn-back">回到地圖</button>
   </div>
@@ -179,7 +178,7 @@ function buildLevel(){
   duck=makeDuck(); duck.setAttribute('position',`${PATH_START.x} 0.1 ${PATH_START.z}`);
   world.appendChild(duck);
   drawMelody();
-  hint('先按 🔊 聽一次旋律，再轉身找鈴鐺');
+  hint('先按「聽旋律」聽一次，再轉身找鈴鐺');
 }
 function drawMelody(){
   $('#len').textContent=CONFIG.melody.length; $('#step').textContent=step;
@@ -239,7 +238,7 @@ function ring(bell){
     moveDuck();
     if(step>=CONFIG.melody.length){
       FN.running=false;
-      toast('完美的旋律！小鴨過橋了 🎵',2200);
+      toast('完美的旋律！小鴨過橋了',2200);
       setTimeout(celebrate, 800);
     }else{
       hint(`答對了！接著敲第 ${step+1} 個音`);
@@ -250,11 +249,11 @@ function ring(bell){
     if(wrongStreak>=2 && !revealed.has(step)){
       // 同一個音連續錯 2 次：只公開目前這一個音
       revealed.add(step); drawMelody();
-      toast('米米偷偷告訴你：看看上面亮起來的那一格 🐿️', 2200);
+      toast('米米偷偷告訴你：看看上面亮起來的那一格', 2200);
       hint(`第 ${step+1} 個音已經顯示在上面了，找到那個鈴鐺吧`);
     }else{
       toast('好像不是這個音，再聽一次旋律吧');
-      hint('不確定的話，按 🔊 再聽一次旋律');
+      hint('不確定的話，按「聽旋律」再聽一次');
     }
     const m=$('#melody'); m.classList.remove('shake'); void m.offsetWidth; m.classList.add('shake');
     // 小鴨搖頭

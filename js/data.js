@@ -113,15 +113,15 @@ window.GAME = {
       info:'白色翅膀上有黑色小斑點，幼蟲愛吃高麗菜等十字花科蔬菜，是菜園常見的蝴蝶。' },
 
     /* ---- 植物（牧場裡看得到的植物；種類請牧場確認，可以自由增減） ---- */
-    { id:'kapok', sci:'Bombax ceiba', tab:'plant', name:'木棉', emoji:'🌺', labels:['buckeye','hip','pomegranate'],
+    { id:'kapok', sci:'Bombax ceiba', tab:'plant', name:'木棉', labels:['buckeye','hip','pomegranate'],
       info:'春天時高高的樹枝上開滿橘紅色大花，花謝了以後會結果，果實裡的棉絮會隨風飄，以前被拿來做枕頭的填充物。' },
-    { id:'lavender', sci:'Lavandula', tab:'plant', name:'薰衣草', emoji:'💜', labels:['lavender'],
+    { id:'lavender', sci:'Lavandula', tab:'plant', name:'薰衣草', labels:['lavender'],
       info:'紫色的小花一串一串長在莖上，聞起來香香的。牧場有薰衣草拍照區，記得只用眼睛和鼻子欣賞，不要摘喔！' },
-    { id:'pasture', sci:'Cenchrus purpureus', tab:'plant', name:'牧草', emoji:'🌾', labels:['hay','corn','ear','rapeseed'],
+    { id:'pasture', sci:'Cenchrus purpureus', tab:'plant', name:'牧草', labels:['hay','corn','ear','rapeseed'],
       info:'乳牛每天要吃很多牧草！牧草曬乾以後叫「乾草」，可以存起來慢慢給牛吃，乳牛吃得飽，才能產出好喝的鮮奶。' },
-    { id:'milkweed', sci:'Asclepias curassavica', tab:'plant', name:'馬利筋', emoji:'🌼', labels:[],
+    { id:'milkweed', sci:'Asclepias curassavica', tab:'plant', name:'馬利筋', labels:[],
       info:'開紅黃色小花，是樺斑蝶寶寶（幼蟲）的食物。它的汁液有毒，幼蟲吃了以後身體也帶毒，鳥就不敢吃牠們。' },
-    { id:'tung', sci:'Vernicia montana', tab:'plant', name:'油桐花', emoji:'🤍', labels:[],
+    { id:'tung', sci:'Vernicia montana', tab:'plant', name:'油桐花', labels:[],
       info:'苗栗的山上每年四、五月會開滿白色的油桐花，花落滿地像下雪一樣，被叫做「五月雪」。' },
   ],
   // 辨識結果裡出現這些字，就當作「是植物」，讓玩家從植物裡選
@@ -137,17 +137,17 @@ window.GAME = {
 
   /* ---------- 手作 DIY（用 config.diyPrice 飛牛幣解鎖；level 已不使用） ---------- */
   diy: [
-    { id:'d-pudding',  name:'香草烤布丁',  emoji:'🍮', level:2, desc:'用新鮮牛奶和雞蛋，烤出香濃滑順的布丁。' },
-    { id:'d-cake',     name:'牛奶雞蛋糕',  emoji:'🧁', level:3, desc:'親手把麵糊倒進模具，烤出牛奶香的雞蛋糕。' },
-    { id:'d-hotpot',   name:'鮮奶火鍋',    emoji:'🍲', level:5, desc:'用牧場鮮奶當湯底，煮一鍋暖暖的火鍋。' },
-    { id:'d-icecream', name:'冰淇淋',      emoji:'🍦', level:6, desc:'搖一搖、攪一攪，做出自己的鮮奶冰淇淋。' },
+    { id:'d-pudding',  name:'香草烤布丁',  emoji:'', level:2, desc:'用新鮮牛奶和雞蛋，烤出香濃滑順的布丁。' },
+    { id:'d-cake',     name:'牛奶雞蛋糕',  emoji:'', level:3, desc:'親手把麵糊倒進模具，烤出牛奶香的雞蛋糕。' },
+    { id:'d-hotpot',   name:'鮮奶火鍋',    emoji:'', level:5, desc:'用牧場鮮奶當湯底，煮一鍋暖暖的火鍋。' },
+    { id:'d-icecream', name:'冰淇淋',      emoji:'', level:6, desc:'搖一搖、攪一攪，做出自己的鮮奶冰淇淋。' },
   ],
 
   /* ---------- 聊天：常用句、表情（點一下就送出）、會被換成＊的字 ---------- */
-  chatQuick: ['你好！👋', '一起去餵小羊吧！', '我過關了！🎉', '你的小窩好可愛！', '謝謝你～', '明天見！'],
+  chatQuick: ['你好！', '一起去餵小羊吧！', '我過關了！', '你的小窩好可愛！', '謝謝你～', '明天見！'],
   chatStickers: ['🐄', '🐑', '🐰', '🦆', '🦋', '🥛', '👍', '❤️', '😆'],
   chatBlock: ['笨蛋', '白痴', '白癡', '去死', '智障', '幹'],
-  chatDemoReplies: ['哞～你好呀！', '我剛剛去餵小羊了 🐑', '你的小窩佈置得怎麼樣了？', '一起去找蝴蝶吧！🦋', '飛牛牧場的鮮奶超好喝 🥛', '哈哈哈 😆'],
+  chatDemoReplies: ['哞～你好呀！', '我剛剛去餵小羊了', '你的小窩佈置得怎麼樣了？', '一起去找蝴蝶吧！', '飛牛牧場的鮮奶超好喝', '哈哈哈'],
 
   /* ---------- 示範好友：已移除，好友和聊天室只顯示真的好友 ---------- */
   demoFriends: [],

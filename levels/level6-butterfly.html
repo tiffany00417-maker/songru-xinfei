@@ -6,10 +6,10 @@
 <title>第六關｜蝴蝶攝影師</title>
 <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
 <script src="../js/store.js"></script>
-<script src="../js/points.js"></script>
-<script src="../js/ar-common.js"></script>
+<script src="../js/points.js?v=1209b"></script>
+<script src="../js/ar-common.js?v=1209b"></script>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/level.css?v=1209">
+<link rel="stylesheet" href="../css/level.css?v=1209b">
 <style>
   /* 圖鑑格：拍到才顯示蝴蝶名字 */
   #slots{position:absolute;top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:8px}
@@ -42,7 +42,7 @@
     <div class="muted">距離蝴蝶生態區還有</div>
     <div class="big" id="dist">定位中…</div>
     <div class="muted" id="acc"></div>
-    <p class="muted">走到蝴蝶生態區，關卡會自動開啟 🦋</p>
+    <p class="muted">走到蝴蝶生態區，關卡會自動開啟</p>
     <button class="ghost" id="btn-sim">（測試用）模擬已抵達</button>
   </div>
 </section>
@@ -50,13 +50,13 @@
 <!-- 2. 米米開場 -->
 <section id="s-intro" class="screen">
   <div class="card">
-    <div class="mimi">🐿️</div>
+    <div class="mimi"></div>
     <div class="bubble">
-      你知道嗎？「飛牛」的<b>飛</b>，說的就是蝴蝶喔！🦋<br>
+      你知道嗎？「飛牛」的<b>飛</b>，說的就是蝴蝶喔！<br>
       這裡的花叢有好幾種蝴蝶飛來飛去，<br>
       今天你是<b>蝴蝶攝影師</b>：<br>
       ① 轉動手機找蝴蝶，用<b>準心對準</b>牠<br>
-      ② 按 <b>📸 拍照</b>！蝴蝶<b>停在花上休息</b>的時候最好拍<br>
+      ② 按 <b>拍照</b>！蝴蝶<b>停在花上休息</b>的時候最好拍<br>
       拍到 <b>3 種不同的蝴蝶</b>就過關！
     </div>
     <button id="btn-start">開始拍蝴蝶！</button>
@@ -66,10 +66,10 @@
 
 <!-- 3. AR HUD -->
 <div id="hud">
-  <div id="counter">📸 <span id="got">0</span> / <span id="need">3</span> 種</div>
+  <div id="counter"><span id="got">0</span> / <span id="need">3</span> 種</div>
   <div id="slots"></div>
   <div id="reticle"></div>
-  <button id="btn-shot" class="action-btn">📸 拍照</button>
+  <button id="btn-shot" class="action-btn">拍照</button>
   <div id="hint">轉動手機，找找花叢附近的蝴蝶</div>
 </div>
 <div id="flash"></div>
@@ -77,14 +77,13 @@
 <!-- 4. 過關 -->
 <section id="s-win" class="screen">
   <div class="card">
-    <div class="mimi">🦋📸🦋</div>
     <h1>第六關完成！</h1>
     <p>你拍到了 3 種蝴蝶，已經收進圖鑑囉～</p>
     <div class="big">+<span id="reward">1000</span> 飛牛幣</div>
     <div class="muted">目前共有 <b id="coins">0</b> 飛牛幣</div>
-    <div class="fact">🐿️ <b>米米小知識</b><br>
+    <div class="fact"><b>米米小知識</b><br>
       蝴蝶長大要靠兩種植物：成蟲吸花蜜的<b>蜜源植物</b>，和幼蟲吃的<b>食草</b>。像樺斑蝶的幼蟲最愛吃馬利筋。<br>
-      觀察蝴蝶用「拍」的就好，不要抓牠，也不要摘花，蝴蝶才會一直留在這裡！  <div class="learn">📝 <b>這一關學到：</b>用拍照代替捕捉，認識台灣蝴蝶和蜜源植物（SDGs 15）。</div>
+      觀察蝴蝶用「拍」的就好，不要抓牠，也不要摘花，蝴蝶才會一直留在這裡！  <div class="learn"><b>這一關學到：</b>用拍照代替捕捉，認識台灣蝴蝶和蜜源植物（SDGs 15）。</div>
     </div>
     <button id="btn-back">回到地圖</button>
   </div>
@@ -248,7 +247,7 @@ function shoot(bf){
   got.add(bf.sp.id);
   saveToDex(bf.sp);
   drawSlots();
-  setTimeout(()=>{ FN.sfxGood(); toast(`拍到了！是${bf.sp.name} 🦋`, 1800); },150);
+  setTimeout(()=>{ FN.sfxGood(); toast(`拍到了！是${bf.sp.name}`, 1800); },150);
   // 拍完的蝴蝶飛走
   if(bf.flower) bf.flower.busy=false;
   bf.state='leave'; bf.t0=performance.now();
