@@ -9,7 +9,7 @@
 <script src="../js/points.js"></script>
 <script src="../js/ar-common.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/level.css">
+<link rel="stylesheet" href="../css/level.css?v=1209">
 <style>
   /* 旋律譜 */
   #melody{position:absolute;top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:6px;background:rgba(255,248,231,.92);padding:8px 10px;border-radius:16px}
@@ -30,8 +30,8 @@
 
 <a-scene embedded vr-mode-ui="enabled:false" keyboard-shortcuts="enterVR:false" device-orientation-permission-ui="enabled:false" renderer="alpha:true;antialias:true" loading-screen="enabled:false">
   <a-assets>
-    <!-- 之後放鴨子模型，例如：
-    <a-asset-item id="duckModel" src="../models/duck.glb"></a-asset-item> -->
+    <!-- 雨衣小鴨模型（Meshy 生成，已壓縮到約 0.6 MB） -->
+    <a-asset-item id="duckModel" src="../models/duck-raincoat.glb"></a-asset-item>
   </a-assets>
   <a-entity id="cam3d" camera look-controls="magicWindowTrackingEnabled:true;touchEnabled:false" position="0 1.6 0"></a-entity>
   <a-entity id="world"></a-entity>
@@ -89,7 +89,8 @@
     <div class="muted">目前共有 <b id="coins">0</b> 飛牛幣</div>
     <div class="fact">🐿️ <b>米米小知識</b><br>
       池塘是鴨子的家，牠們在水裡游泳、找食物。<br>
-      不在水池邊亂丟垃圾、不把飲料倒進水裡，乾淨的水才能讓鴨鴨和其他小動物健康長大喔！</div>
+      不在水池邊亂丟垃圾、不把飲料倒進水裡，乾淨的水才能讓鴨鴨和其他小動物健康長大喔！  <div class="learn">📝 <b>這一關學到：</b>安靜聆聽環境的聲音，用耐心、不強迫的方式和水鳥相處。</div>
+    </div>
     <button id="btn-back">回到地圖</button>
   </div>
 </section>
@@ -123,23 +124,12 @@ const bells=[];
 // 小鴨路線：從玩家前方出發，走過小橋到池塘對面（z 越小越遠）
 const PATH_START=new THREE.Vector3(0,0,-2.3), PATH_END=new THREE.Vector3(0,0,-6.9);
 
-/* ========= 模型（之後可換成 glb） ========= */
+/* ========= 模型 ========= */
 function makeDuck(){
   const d=document.createElement('a-entity');
-  // 換成模型時：d.setAttribute('gltf-model','#duckModel'); 並刪掉下面 innerHTML
-  d.innerHTML=`
-    <a-sphere radius="0.2" scale="1 0.8 1.3" position="0 0.2 0" color="#fffdf5"></a-sphere>
-    <a-sphere radius="0.08" scale="0.5 0.6 1.4" position="0.17 0.24 0" color="#f2efe4"></a-sphere>
-    <a-sphere radius="0.08" scale="0.5 0.6 1.4" position="-0.17 0.24 0" color="#f2efe4"></a-sphere>
-    <a-cone radius-bottom="0.06" radius-top="0" height="0.12" position="0 0.28 0.26" rotation="-60 0 0" color="#fffdf5"></a-cone>
-    <a-entity class="head" position="0 0.42 -0.18">
-      <a-sphere radius="0.13" color="#fffdf5"></a-sphere>
-      <a-cone radius-bottom="0.05" radius-top="0.02" height="0.12" position="0 -0.02 -0.15" rotation="-90 0 0" scale="1.4 1 0.6" color="#f39c12"></a-cone>
-      <a-sphere radius="0.02" position="0.07 0.04 -0.1" color="#111"></a-sphere>
-      <a-sphere radius="0.02" position="-0.07 0.04 -0.1" color="#111"></a-sphere>
-    </a-entity>
-    <a-box width="0.08" height="0.02" depth="0.1" position="0.07 0.01 -0.03" color="#f39c12"></a-box>
-    <a-box width="0.08" height="0.02" depth="0.1" position="-0.07 0.01 -0.03" color="#f39c12"></a-box>`;
+  // 雨衣小鴨：模型原本約 1.9 公尺高、中心在腰部，縮成 0.28 倍（約 53 公分）往上移讓腳貼地；
+  // 模型面向 +Z，轉 180 度讓牠面向池塘、往橋上走
+  d.innerHTML=`<a-entity gltf-model="#duckModel" scale="0.28 0.28 0.28" position="0 0.266 0" rotation="0 180 0"></a-entity>`;
   return d;
 }
 function makeBell(name){

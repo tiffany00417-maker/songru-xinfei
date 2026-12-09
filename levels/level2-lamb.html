@@ -9,7 +9,7 @@
 <script src="../js/points.js"></script>
 <script src="../js/ar-common.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/level.css">
+<link rel="stylesheet" href="../css/level.css?v=1209">
 <style>
   /* 奶瓶溫度計 */
   #thermo{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:62px;pointer-events:none;text-align:center}
@@ -31,7 +31,7 @@
 
 <a-scene embedded vr-mode-ui="enabled:false" keyboard-shortcuts="enterVR:false" device-orientation-permission-ui="enabled:false" renderer="alpha:true;antialias:true" loading-screen="enabled:false">
   <a-assets>
-    <!-- 小羊模型 models/lamb.glb，在 makeLamb() 載入 -->
+    <!-- 小羊、白山羊、棕色小羊模型在 makeLamb() 載入 -->
   </a-assets>
   <a-entity id="cam3d" camera look-controls="magicWindowTrackingEnabled:true;touchEnabled:false" position="0 1.6 0">
     <!-- 跟著鏡頭的奶瓶 -->
@@ -51,10 +51,10 @@
 <section id="s-gps" class="screen active">
   <div class="card">
     <h1>第二關：小羊餵奶站</h1>
-    <div class="muted">距離綿羊區還有</div>
+    <div class="muted">距離綿羊生態區還有</div>
     <div class="big" id="dist">定位中…</div>
     <div class="muted" id="acc"></div>
-    <p class="muted">走到綿羊區的小羊旁邊，關卡會自動開啟 🍼</p>
+    <p class="muted">走到綿羊生態區的小羊旁邊，關卡會自動開啟 🍼</p>
     <button class="ghost" id="btn-sim">（測試用）模擬已抵達</button>
   </div>
 </section>
@@ -101,7 +101,8 @@
     <div class="muted">目前共有 <b id="coins">0</b> 飛牛幣</div>
     <div class="fact">🐿️ <b>米米小知識</b><br>
       餵小羊的奶要調到接近羊媽媽體溫的溫度，小羊喝了才不會肚子痛。<br>
-      加熱水的時候「剛剛好就好」，不浪費熱水，也是在節省能源、愛護地球喔！</div>
+      加熱水的時候「剛剛好就好」，不浪費熱水，也是在節省能源、愛護地球喔！  <div class="learn">📝 <b>這一關學到：</b>小羊喝的奶要溫度剛好，飼育員每天都細心照顧幼畜。</div>
+    </div>
     <button id="btn-back">回到地圖</button>
   </div>
 </section>
@@ -111,7 +112,7 @@
 <script>
 /* ========= 設定（現場實測後修改） ========= */
 const CONFIG = {
-  // TODO：到飛牛牧場綿羊區（小羊餵奶處）用手機量實際座標再填入（目前為暫定值）
+  // TODO：到飛牛牧場綿羊生態區（小羊餵奶處）用手機量實際座標再填入（目前為暫定值）
   checkpoint: { lat: 24.4912, lng: 120.7253, radius: 30 }, // 備用；實際座標請改 js/points.js
   lambCount: 3,          // 小羊數量
   // TODO：請牧場確認小羊喝奶的適當溫度，再調整這個區間
@@ -131,10 +132,15 @@ let fedCount=0, temp=25;
 const lambs=[];
 
 /* ========= 小羊模型（之後可換成 glb） ========= */
-function makeLamb(){
-  const l=document.createElement('a-entity');
-  // 小羊模型（models/lamb.glb）：原本約 1.9 公尺高，縮成 0.33 倍（約 63 公分），往上移讓腳貼地
-  l.innerHTML=`<a-entity gltf-model="url(../models/lamb.glb)" scale="0.33 0.33 0.33" position="0 0.31 0"></a-entity>`;
+// 三隻都不一樣：原本的小羊、白山羊、棕色小羊（模型原本約 1.9 公尺高，縮小後往上移讓腳貼地）
+const LAMBS=[
+  { url:'../models/lamb.glb',       s:0.33 },
+  { url:'../models/goat-white.glb', s:0.34 },
+  { url:'../models/lamb-brown.glb', s:0.3 },
+];
+function makeLamb(k=0){
+  const l=document.createElement('a-entity'), L=LAMBS[k%LAMBS.length];
+  l.innerHTML=`<a-entity gltf-model="url(${L.url})" scale="${L.s} ${L.s} ${L.s}" position="0 ${(L.s*0.95).toFixed(3)} 0"></a-entity>`;
   return l;
 }
 /* 頭上的「肚子餓」標記 */
@@ -166,7 +172,7 @@ function buildLevel(){
     const pivot=document.createElement('a-entity');
     pivot.setAttribute('position',`${x} 0 ${z}`);
     pivot.setAttribute('rotation',`0 ${FN.faceOrigin(x,z)} 0`);
-    const body=makeLamb(), marker=makeMarker();
+    const body=makeLamb(i), marker=makeMarker();
     pivot.appendChild(body); pivot.appendChild(marker);
     world.appendChild(pivot);
     lambs.push({pivot, body, marker, state:'hungry', phase:Math.random()*10, hopAt:-1e9});

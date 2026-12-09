@@ -9,7 +9,7 @@
 <script src="../js/points.js"></script>
 <script src="../js/ar-common.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/level.css">
+<link rel="stylesheet" href="../css/level.css?v=1209">
 <style>
   /* 圖鑑格：拍到才顯示蝴蝶名字 */
   #slots{position:absolute;top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:8px}
@@ -39,10 +39,10 @@
 <section id="s-gps" class="screen active">
   <div class="card">
     <h1>第六關：蝴蝶攝影師</h1>
-    <div class="muted">距離蝴蝶生態園區還有</div>
+    <div class="muted">距離蝴蝶生態區還有</div>
     <div class="big" id="dist">定位中…</div>
     <div class="muted" id="acc"></div>
-    <p class="muted">走到蝴蝶生態園區，關卡會自動開啟 🦋</p>
+    <p class="muted">走到蝴蝶生態區，關卡會自動開啟 🦋</p>
     <button class="ghost" id="btn-sim">（測試用）模擬已抵達</button>
   </div>
 </section>
@@ -84,7 +84,8 @@
     <div class="muted">目前共有 <b id="coins">0</b> 飛牛幣</div>
     <div class="fact">🐿️ <b>米米小知識</b><br>
       蝴蝶長大要靠兩種植物：成蟲吸花蜜的<b>蜜源植物</b>，和幼蟲吃的<b>食草</b>。像樺斑蝶的幼蟲最愛吃馬利筋。<br>
-      觀察蝴蝶用「拍」的就好，不要抓牠，也不要摘花，蝴蝶才會一直留在這裡！</div>
+      觀察蝴蝶用「拍」的就好，不要抓牠，也不要摘花，蝴蝶才會一直留在這裡！  <div class="learn">📝 <b>這一關學到：</b>用拍照代替捕捉，認識台灣蝴蝶和蜜源植物（SDGs 15）。</div>
+    </div>
     <button id="btn-back">回到地圖</button>
   </div>
 </section>
@@ -94,7 +95,7 @@
 <script>
 /* ========= 設定（現場實測後修改） ========= */
 const CONFIG = {
-  // TODO：到飛牛牧場蝴蝶生態園區用手機量實際座標再填入（目前為暫定值）
+  // TODO：到飛牛牧場蝴蝶生態區用手機量實際座標再填入（目前為暫定值）
   checkpoint: { lat: 24.4888, lng: 120.7262, radius: 35 }, // 備用；實際座標請改 js/points.js
   perSpecies: 2,          // 每種蝴蝶有幾隻（同一種拍第二次不算）
   flowerCount: 7,         // 花的數量

@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/app.css?v=1209">
 </head>
 <body>
 <div id="stage">
@@ -64,6 +64,8 @@
   <section class="scr" id="s-home">
     <img class="bg" data-src="bg_farm">
     <img class="u tap" data-ui="mimi" id="mimi">
+    <!-- 3D 米米（js/mimi3d.js 載入 models/mimi.glb；手機不支援 3D 時會留著上面的 2D 米米） -->
+    <div class="u tap" id="mimi3d" data-xy="40,980,1162,1430"></div>
     <div id="wear-layer"></div>
     <img class="u tap" data-ui="bubble" id="bubble">
     <div class="u tap" id="bubble-text" data-xy="110,490,1010,470"></div>
@@ -92,8 +94,8 @@
     <img class="bg" data-src="bg_shop">
     <div id="shop-cats" class="u" data-xy="120,650,1002,110"></div>
     <div id="shop-grid" class="u" data-xy="120,780,1002,1270"></div>
-    <div class="u shop-tab tap" id="tab-wear" data-xy="150,2105,450,165"><div class="lbl">服飾</div></div>
-    <div class="u shop-tab tap" id="tab-furn" data-xy="642,2105,450,165"><div class="lbl">家具</div></div>
+    <div class="u shop-tab tap" id="tab-wear" data-xy="150,2105,450,165"><img class="lbl-img" src="assets/ui/txt_wear.webp" alt="服飾"></div>
+    <div class="u shop-tab tap" id="tab-furn" data-xy="642,2105,450,165"><img class="lbl-img" src="assets/ui/txt_furn.webp" alt="傢俱"></div>
   </section>
 
   <!-- ============ 小窩 ============ -->
@@ -155,7 +157,7 @@
     <div class="u tap back" data-xy="70,110,400,110" data-go="home">‹ 返回</div>
     <img class="u" data-ui="profile_title">
     <div class="u tap avatar" id="prof-avatar" data-xy="436,770,370,371"></div>
-    <div class="u tap badge" style="font-size:calc(var(--u)*40)" data-xy="770,1060,78,78" id="prof-av-badge">↻</div>
+    <div class="u tap badge" data-xy="770,1060,78,78" id="prof-av-badge"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12a7 7 0 1 1-2.05-4.95"/><path d="M17.5 3.5v4h-4"/></svg></div>
     <div class="u prof-name" id="prof-name" data-xy="100,1230,1042,130"></div>
     <div class="u" style="color:#fff;text-align:center;font-size:calc(var(--u)*42);opacity:.85" id="prof-id" data-xy="100,1365,1042,70"></div>
     <div id="prof-acct" class="u" data-xy="100,1440,1042,140"></div>
@@ -198,11 +200,10 @@
     <div class="u tap avatar" id="top-avatar" data-ui-box="avatar_line"></div>
     <img class="u tap" data-ui="coin_pill" id="coin-pill">
     <div id="coins" class="u" data-xy="458,150,240,110">0</div>
-    <img class="u" data-ui="menu_bg">
     <img class="u tap" data-ui="menu_closed" id="menu-btn">
     <div id="dropdown">
-      <img class="u tap" data-ui="btn_friends" data-go="friends">
-      <img class="u tap" data-ui="btn_dex" data-go="dex">
+      <div class="u tap menu-item" data-xy="944,490,269,260" data-go="friends"><img src="assets/ui/menu_ic_friends.webp" class="mi-ic" style="height:calc(var(--u)*144)"><img src="assets/ui/txt_friends.webp" class="mi-txt"></div>
+      <div class="u tap menu-item" data-xy="944,770,269,290" data-go="dex"><img src="assets/ui/menu_ic_dex.webp" class="mi-ic" style="height:calc(var(--u)*176)"><img src="assets/ui/txt_dex.webp" class="mi-txt"></div>
     </div>
     <img class="u" data-ui="nav_bg">
     <div id="nav"></div>
@@ -219,11 +220,13 @@
 <script src="js/firebase-config.js"></script>
 <script src="js/vendor/qrcode.js"></script>
 <script src="js/store.js"></script>
-<script src="js/ui-boxes.js"></script>
+<script src="js/ui-boxes.js?v=1209"></script>
 <script src="js/points.js"></script>
-<script src="js/data.js"></script>
+<script src="js/data.js?v=1209"></script>
 <script src="js/cloud.js"></script>
-<script src="js/app.js"></script>
+<script src="js/app.js?v=1209"></script>
+<script type="importmap">{"imports":{"three":"./js/vendor/three/three.module.min.js","three/addons/":"./js/vendor/three/"}}</script>
+<script type="module" src="js/mimi3d.js?v=1209"></script>
 <!--
   關卡清單（保留給舊版連結與檢查用）：
   levels/level1-rabbit.html levels/level2-lamb.html levels/level3-milking.html

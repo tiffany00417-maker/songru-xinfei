@@ -9,7 +9,7 @@
 <script src="../js/points.js"></script>
 <script src="../js/ar-common.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/level.css">
+<link rel="stylesheet" href="../css/level.css?v=1209">
 </head>
 <body>
 
@@ -20,6 +20,9 @@
   <a-assets>
     <!-- 兔子模型（Meshy 生成，已壓縮到約 0.7 MB） -->
     <a-asset-item id="rabbitModel" src="../models/rabbit.glb"></a-asset-item>
+    <!-- 垂耳兔、侏儒兔（Meshy 生成，各約 0.5～0.7 MB） -->
+    <a-asset-item id="lopModel" src="../models/rabbit-lop.glb"></a-asset-item>
+    <a-asset-item id="dwarfModel" src="../models/rabbit-dwarf.glb"></a-asset-item>
   </a-assets>
   <a-entity id="cam3d" camera look-controls="magicWindowTrackingEnabled:true;touchEnabled:false" position="0 1.6 0"></a-entity>
   <a-entity id="world"></a-entity>
@@ -30,11 +33,11 @@
 <!-- 1. GPS 等待畫面 -->
 <section id="s-gps" class="screen active">
   <div class="card">
-    <h1>第一關：兔子區</h1>
-    <div class="muted">距離兔子區還有</div>
+    <h1>第一關：兔寶寶的家</h1>
+    <div class="muted">距離兔寶寶的家還有</div>
     <div class="big" id="dist">定位中…</div>
     <div class="muted" id="acc"></div>
-    <p class="muted">走到兔子區附近，關卡會自動開啟 🐰</p>
+    <p class="muted">走到兔寶寶的家附近，關卡會自動開啟 🐰</p>
     <button class="ghost" id="btn-sim">（測試用）模擬已抵達</button>
   </div>
 </section>
@@ -45,7 +48,7 @@
     <div class="mimi">🐿️</div>
     <div class="bubble">
       嗨！我是導遊<b>松鼠米米</b>～<br>
-      兔子區的兔兔們都躲進洞裡了！<br>
+      兔寶寶的家裡的兔兔們都躲進洞裡了！<br>
       ① 轉動手機，把<b>準心對準兔子洞</b>看一下<br>
       ② 找到兔兔後，<b>往上滑</b>丟胡蘿蔔餵牠 🥕<br>
       餵飽 <b id="need">3</b> 隻兔兔就過關囉！
@@ -71,6 +74,9 @@
     <p>兔兔們都吃飽了，謝謝你～</p>
     <div class="big">+<span id="reward">1000</span> 飛牛幣</div>
     <div class="muted">目前共有 <b id="coins">0</b> 飛牛幣</div>
+    <div class="fact">🐿️ <b>米米小知識</b><br>
+      兔子的牙齒一輩子都會長，要靠啃牧草、胡蘿蔔磨牙。看到兔兔時放輕腳步、小聲說話，牠們才不會被嚇到喔！
+      <div class="learn">📝 <b>這一關學到：</b>兔子天性警覺、喜歡躲在洞裡。親近牠們要「不驚擾、適量餵」。</div></div>
     <button id="btn-back">回到地圖</button>
   </div>
 </section>
@@ -80,7 +86,7 @@
 <script>
 /* ========= 設定（現場實測後修改） ========= */
 const CONFIG = {
-  // TODO：到飛牛牧場兔子區用手機量實際座標再填入（目前為暫定值）
+  // TODO：到飛牛牧場兔寶寶的家用手機量實際座標再填入（目前為暫定值）
   checkpoint: { lat: 24.4905, lng: 120.7245, radius: 25 }, // 備用；實際座標請改 js/points.js // radius：公尺，GPS 誤差約 5~15m，建議 20~30
   holeCount: 6,        // 兔子洞數量
   rabbitCount: 3,      // 其中有兔子的洞
@@ -97,10 +103,16 @@ let fedCount = 0;
 const holes = [];
 
 /* ========= 建立模型（之後可換成 glb） ========= */
-function makeRabbit(){
-  const r=document.createElement('a-entity');
-  // 模型原本約 1.9 公尺高、中心在腰部：縮成 0.3 倍（約 57 公分），再往上移讓屁股貼地
-  r.innerHTML=`<a-entity gltf-model="#rabbitModel" scale="0.3 0.3 0.3" position="0 0.29 0"></a-entity>`;
+// 三隻兔兔各不一樣：原本的兔子、垂耳兔、侏儒兔（侏儒兔小一點）
+const RABBITS=[
+  { model:'#rabbitModel', s:0.3 },
+  { model:'#lopModel',    s:0.3 },
+  { model:'#dwarfModel',  s:0.24 },
+];
+function makeRabbit(k=0){
+  const r=document.createElement('a-entity'), R=RABBITS[k%RABBITS.length];
+  // 模型原本約 1.9 公尺高、中心在腰部：縮小後再往上移讓屁股貼地
+  r.innerHTML=`<a-entity gltf-model="${R.model}" scale="${R.s} ${R.s} ${R.s}" position="0 ${(R.s*0.95).toFixed(3)} 0"></a-entity>`;
   return r;
 }
 function makeCarrot(){
@@ -126,7 +138,7 @@ function buildLevel(){
       <a-ring radius-inner="0.45" radius-outer="0.62" rotation="-90 0 0" position="0 0.01 0" color="#8a6a40"></a-ring>`;
     const hole={el, rabbit:null, hasRabbit:withRabbit.includes(i), state:'hidden', gaze:0};
     if(hole.hasRabbit){
-      hole.rabbit=makeRabbit();
+      hole.rabbit=makeRabbit(withRabbit.indexOf(i));
       el.appendChild(hole.rabbit);
       hole.rabbit.addEventListener('loaded',()=>{ hole.rabbit.object3D.position.y=-1; hole.rabbit.object3D.visible=false; });
     }

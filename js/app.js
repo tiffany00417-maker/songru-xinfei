@@ -10,6 +10,8 @@ const $$ = (s, r=document) => [...r.querySelectorAll(s)];
 const A = n => `assets/ui/${n}.webp`;
 const DEBUG = /[?&]debug/.test(location.search);
 if(DEBUG) document.body.classList.add('debug');
+// 圓形按鈕裡的白色線條圖示（個人頁的「換頭像」和「改名字」用同一種樣式）
+const ICON_PEN = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5z"/><path d="M13.5 7l3 3"/></svg>';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ---------- 版面：設計稿 1242x2688 等比例縮放 ---------- */
@@ -37,14 +39,6 @@ function img(name, box, cls=''){
 }
 function hydrate(root=document){
   $$('[data-src]', root).forEach(e => e.src = A(e.dataset.src));
-  // 手機比設計稿寬時，背景往左右延伸（鏡像接在旁邊，接縫看不出來），畫面不會被夾在中間變很瘦
-  $$('.scr > img.bg, img[data-ui="nav_bg"]', root).forEach(e => ['l', 'r'].forEach(side => {
-    const isBg = e.classList.contains('bg'), c = document.createElement('img');
-    c.src = A(e.dataset.ui || e.dataset.src); c.alt = ''; c.setAttribute('aria-hidden', 'true');
-    c.className = (isBg ? 'bg ' : '') + 'bg-ext bg-ext-' + side;
-    if(!isBg){ const b = UI[e.dataset.ui]; place(c, [side === 'l' ? b[0] - b[2] + 4 : b[0] + b[2] - 4, b[1], b[2], b[3]]); c.classList.add('bg-ext-nav'); }
-    e.parentNode.insertBefore(c, e);
-  }));
   $$('[data-ui]', root).forEach(e => { e.src = A(e.dataset.ui); place(e, UI[e.dataset.ui]); });
   $$('[data-ui-box]', root).forEach(e => place(e, UI[e.dataset.uiBox]));
   $$('[data-xy]', root).forEach(e => place(e, e.dataset.xy.split(',').map(Number)));
@@ -111,17 +105,22 @@ function gain(n, why){
 }
 
 /* ---------- 頭像 ---------- */
-function avatarHTML(p){
+// fit：戴頭像框時把頭像縮小，讓「頭像＋框」整個塞在原本的格子裡（主畫面左上角用，才不會壓到飛牛幣和計步條）
+function avatarHTML(p, fit){
   let h = `<div class="av-bg" style="background:${p.color}"></div><img src="${A('avatar_face')}"><img src="${A('avatar_line')}">`;
   if(p.frame >= 0){
     const pad = UI._frames[p.frame].pad;
-    h += `<img class="av-frame" src="${A('frame' + p.frame)}" style="left:${-pad*100}%;top:${-pad*100}%;width:${(1+2*pad)*100}%;height:${(1+2*pad)*100}%">`;
+    const fr = `<img class="av-frame" src="${A('frame' + p.frame)}" style="left:${-pad*100}%;top:${-pad*100}%;width:${(1+2*pad)*100}%;height:${(1+2*pad)*100}%">`;
+    if(fit){ const k = 100 / (1 + 2 * pad), o = (100 - k) / 2;
+      return `<div class="av-fit" style="left:${o}%;top:${o}%;width:${k}%;height:${k}%">${h}${fr}</div>`; }
+    h += fr;
   }
   return h;
 }
 function renderAvatars(){
   const p = profile();
-  ['#top-avatar', '#prof-avatar', '#av-preview'].forEach(s => $(s).innerHTML = avatarHTML(p));
+  $('#top-avatar').innerHTML = avatarHTML(p, true);
+  ['#prof-avatar', '#av-preview'].forEach(s => $(s).innerHTML = avatarHTML(p));
 }
 
 /* =========================================================
@@ -143,28 +142,36 @@ function go(name, arg){
 }
 
 /* ---------- 下方分頁 ---------- */
+// 五個圖示：一直保持上色、下面一直有手寫字；中心等距排在同一條線上，選中的稍微放大
+const NAV_ROW = { cy:2482, h:150, labelY:2580, labelH:76 };
 function buildNav(){
   const nav = $('#nav');
+  // line：線稿、fill：上色的底（疊在線稿下面）；fillOff：底相對線稿的位移（照 PSD）
   const items = [
-    { key:'sword', go:'levels', idle:'nav_sword', sel:'nav_sword_sel', up:'nav_sword_up', text:'關卡' },
-    { key:'hand',  go:'diy',    idle:'nav_hand', upArt:'ic_hand', text:'手作' },
-    { key:'star',  go:'home',   idle:'nav_star', sel:'nav_star_sel', selUnder:true },
-    { key:'shop',  go:'shop',   idle:'nav_shop', sel:'nav_shop_sel', up:'nav_shop_up', text:'商店' },
-    { key:'house', go:'room',   idle:'nav_house', sel:'nav_house_sel', up:'nav_house_up', text:'小窩' },
+    { key:'sword', go:'levels', line:'nav_sword_up', fill:'nav_sword_sel', label:'txt_levels' },
+    { key:'hand',  go:'diy',    art:'ic_hand', label:'txt_diy' },
+    { key:'star',  go:'home',   line:'nav_star', fill:'nav_star_sel' },
+    { key:'shop',  go:'shop',   line:'nav_shop_up', fill:'nav_shop_sel', label:'txt_shop' },
+    { key:'house', go:'room',   line:'nav_house_up', fill:'nav_house_sel', label:'txt_room' },
   ];
-  items.forEach(it => {
+  items.forEach((it, i) => {
+    const cx = DW / 5 * (i + .5);
     const d = document.createElement('div'); d.className = 'nav-item'; d.dataset.nav = it.key;
-    d.style.cssText = 'position:absolute;inset:0;pointer-events:none';
-    const b = UI[it.idle];
-    if(it.sel) d.appendChild(img(it.sel, null, 'sel'));
-    if(it.up){ d.classList.add('has-up'); d.appendChild(img(it.up, null, 'up')); }
-    if(it.upArt){ d.classList.add('has-up'); d.appendChild(img(it.upArt, [b[0]-6, b[1]-46, b[2]+12, b[3]+12], 'up')); }
-    d.appendChild(img(it.idle, null, 'idle'));
-    if(it.label) d.appendChild(img(it.label, null, 'label'));
-    // 選中時的文字標籤：每個分頁都用同一種字、同樣的高度，置中在圖示正下方
-    if(it.text){ const t = document.createElement('div'); t.className = 'txt-label'; t.textContent = it.text; place(t, [b[0] + b[2]/2 - 120, 2576, 240, 92]); d.appendChild(t); }
+    const g = document.createElement('div'); g.className = 'nav-ic';
+    const base = UI[it.line || it.art] || [0, 0, 252, 256];   // ic_hand 沒有在 PSD 座標表裡（原圖 252x256）
+    const k = NAV_ROW.h / base[3], w = base[2] * k;
+    place(g, [cx - w / 2, NAV_ROW.cy - NAV_ROW.h / 2, w, NAV_ROW.h]);
+    const add = (name, box) => { const im = document.createElement('img'); im.src = A(name); place(im, box); g.appendChild(im); };
+    if(it.fill){ const f = UI[it.fill]; add(it.fill, [(f[0] - base[0]) * k, (f[1] - base[1]) * k, f[2] * k, f[3] * k]); }
+    add(it.line || it.art, [0, 0, w, NAV_ROW.h]);
+    d.appendChild(g);
+    if(it.label){
+      const L = document.createElement('img'); L.className = 'nav-lbl'; L.src = A(it.label);
+      const lw = NAV_ROW.labelH * 300 / 155;
+      place(L, [cx - lw / 2, NAV_ROW.labelY, lw, NAV_ROW.labelH]); d.appendChild(L);
+    }
     const hit = document.createElement('div'); hit.className = 'hit tap';
-    place(hit, [b[0]-50, 2385, b[2]+100, 300]);
+    place(hit, [cx - DW / 10, 2385, DW / 5, 300]);
     hit.onclick = () => { beep(660, .06); go(it.go); };
     d.appendChild(hit); nav.appendChild(d);
   });
@@ -191,23 +198,40 @@ function mimiLines(){
   else if(n > 0) lines.push(`你已經完成 ${n} 關了，再 ${G.levels.length - n} 關就全破囉！`);
   return lines;
 }
+// 對話框平常藏起來，點米米才跳出來（過幾秒自己收起來）
+let bubbleT;
+function showBubble(on){
+  clearTimeout(bubbleT);
+  $('#s-home').classList.toggle('talking', on);
+  if(on) bubbleT = setTimeout(() => showBubble(false), 7000);
+}
 function sayNext(jump){
   const lines = mimiLines();
-  lineIdx = (lineIdx + 1) % lines.length;
-  $('#bubble-text').textContent = lines[lineIdx];
-  if(jump){ const m = $('#mimi'); m.classList.remove('jump'); void m.offsetWidth; m.classList.add('jump'); beep(990, .08); }
+  const wasOpen = $('#s-home').classList.contains('talking');
+  // 第一次點：先說導航提示（如果有），之後輪流說米米的台詞
+  const hint = !homeTalked && navHint();
+  if(hint) $('#bubble-text').textContent = hint;
+  else { if(wasOpen) lineIdx = (lineIdx + 1) % lines.length; $('#bubble-text').textContent = lines[lineIdx % lines.length]; }
+  homeTalked = true;
+  showBubble(true);
+  if(jump){ if(window.Mimi3D && Mimi3D.ok) Mimi3D.jump(); else { const m = $('#mimi'); m.classList.remove('jump'); void m.offsetWidth; m.classList.add('jump'); } beep(990, .08); }
 }
 function renderWear(){
   const layer = $('#wear-layer'); layer.innerHTML = '';
+  // 3D 米米：衣服直接穿在 3D 模型上（跟著米米一起動）
+  if(window.Mimi3D){ Mimi3D.setWear(equipped().map(shopItem).filter(it => it && it.wear3d).map(it => ({ src:A(it.art), at:it.wear3d, aspect:UI[it.art][3] / UI[it.art][2] }))); if(Mimi3D.ok) return; }
   equipped().forEach(id => {
     const it = shopItem(id); if(!it || !it.wearAt) return;
     const [x, y, w] = it.wearAt, b = UI[it.art];
     layer.appendChild(img(it.art, [x, y, w, w * b[3] / b[2]]));
   });
 }
-onEnter.home = () => { renderWear(); homeTalked = false; $('#bubble-text').textContent = mimiLines()[lineIdx % mimiLines().length]; renderSteps(); renderHomeNav(); renderCkBtn(); checkNewClears(); setTimeout(() => { if(!maybeCheckin()) maybeStepPopup(); }, 450); };
-$('#mimi').onclick = () => { homeTalked = true; sayNext(true); };
-$('#bubble').onclick = $('#bubble-text').onclick = () => { homeTalked = true; sayNext(false); };
+onEnter.home = () => { renderWear(); homeTalked = false; showBubble(false); if(window.Mimi3D) Mimi3D.start(); renderSteps(); renderHomeNav(); renderCkBtn(); checkNewClears(); setTimeout(() => { if(!maybeCheckin()) maybeStepPopup(); }, 450); };
+$('#mimi').onclick = () => sayNext(true);
+$('#mimi3d').onclick = () => sayNext(true);
+$('#bubble').onclick = $('#bubble-text').onclick = () => showBubble(false);
+onLeave.home = () => { showBubble(false); if(window.Mimi3D) Mimi3D.stop(); };
+window.addEventListener('mimi3d-ready', () => { renderWear(); if(current === 'home') Mimi3D.start(); });
 $('#btn-map').onclick = () => go('map');
 
 /* ---- 計步：用手機的加速度感測器，在畫面開著時計算步數 ---- */
@@ -261,17 +285,19 @@ function addSteps(n){
    被拒絕一次之後 Safari 會記住，要照提示重新允許。 */
 const needsSensorAsk = () => (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function')
   || (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function');
-let sensorGranted = !needsSensorAsk();
-function askSensors(){
-  if(sensorGranted) return Promise.resolve(true);
-  // 兩個都在同一次點擊裡直接呼叫（不要等第一個結束才叫第二個）
-  const asks = [];
-  try{ if(typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') asks.push(DeviceMotionEvent.requestPermission()); }catch(e){ asks.push(Promise.reject(e)); }
-  try{ if(typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') asks.push(DeviceOrientationEvent.requestPermission()); }catch(e){ asks.push(Promise.reject(e)); }
-  return Promise.all(asks.map(p => Promise.resolve(p).catch(() => 'denied'))).then(rs => {
-    sensorGranted = rs.every(r => r === 'granted');
-    if(!sensorGranted) sensorHelp();
-    return sensorGranted;
+// 計步只要「動作」（DeviceMotion），指南針只要「方向」（DeviceOrientation）。
+// 以前一次同時問兩個：iPhone 上第二個請求會在第一個視窗還沒關時被直接拒絕，
+// 結果明明按了允許，還是顯示「沒有權限」。現在只問需要的那一個。
+const sensorOK = { motion:false, orientation:false };
+function askSensors(kind = 'motion'){
+  const Ev = kind === 'motion' ? window.DeviceMotionEvent : window.DeviceOrientationEvent;
+  if(sensorOK[kind] || !Ev || typeof Ev.requestPermission !== 'function') return Promise.resolve(true);
+  let req;
+  try{ req = Ev.requestPermission(); }catch(e){ req = Promise.reject(e); }   // 一定要在點擊當下直接呼叫
+  return Promise.resolve(req).catch(() => 'denied').then(r => {
+    sensorOK[kind] = r === 'granted';
+    if(!sensorOK[kind]) sensorHelp();
+    return sensorOK[kind];
   });
 }
 function sensorHelp(){
@@ -289,7 +315,7 @@ function sensorHelp(){
 }
 async function startSteps(){
   if(stepOn) return true;
-  if(!(await askSensors())) return false;
+  if(!(await askSensors('motion'))) return false;
   if(!('DeviceMotionEvent' in window)){ toast('這台裝置不支援計步'); return false; }
   let smooth = 9.8, above = false, last = 0, got = false;
   window.addEventListener('devicemotion', e => {
@@ -309,7 +335,7 @@ async function startSteps(){
 $('#step-chip').onclick = async e => {
   steps = stepState();
   if(DEBUG && e.target.classList.contains('tag')){ addSteps(50); Store.setJSON('steps', steps); return; }
-  if(!stepOn){ const ask = askSensors();   // 在點擊當下就問權限
+  if(!stepOn){ const ask = askSensors('motion');   // 在點擊當下就問權限
     if(!(await ask) || !(await startSteps())) return; }
   if(claimable() > 0) claimSteps();
   else toast(`再走 ${G.config.stepsPerReward - steps.count % G.config.stepsPerReward} 步\n就能領 ${G.config.coinsPerReward} 飛牛幣！`);
@@ -424,7 +450,7 @@ function levelCard(L){
   modal(`<h2>第 ${L.id} 關　${esc(L.name)}</h2>
     <div class="sub">📍 ${esc(L.area)}${done ? '　<span class="tag green">✓ 已完成</span>' : ''}</div>
     <div class="box"><b>怎麼玩</b>${esc(L.play)}</div>
-    <div class="box"><b>學到什麼</b>${esc(L.learn)}</div>
+    ${done ? `<div class="box"><b>🐿️ 米米小知識</b>${esc(L.learn)}</div>` : ''}
     <p style="text-align:center;font-size:calc(var(--u)*44);color:#7a6d62">${done ? '可以再玩一次，但飛牛幣已經領過囉（重玩不會再拿到）' : `走到「${esc(L.area)}」附近，關卡會自動開啟<br>第一次過關可以拿到 <b>${G.config.levelReward || 1000}</b> 飛牛幣`}</p>
     <div class="btns"><button class="btn ghost" id="lc-map">📍 帶我去</button><button class="btn" id="lc-go">${done ? '再玩一次' : '出發！'}</button></div>`,
   p => {
@@ -442,14 +468,13 @@ function checkNewClears(){
   if(!fresh.length) return;
   Store.setJSON('seenDone', [...seen, ...fresh.map(L => L.id)]);
   const L = fresh[fresh.length - 1];
-  const unlocked = G.diy.filter(d => fresh.some(f => f.id === d.level)).map(d => d.name);
   const coupons = G.coupons.filter(c => c.need > 0 && Store.doneCount() >= c.need && Store.doneCount() - fresh.length < c.need).map(c => c.name);
   setTimeout(() => {
     sfxGood(); renderCoins(true);
     modal(`<img class="big-pic" src="${A('mimi')}" style="max-height:calc(var(--u)*560)">
       <h2>第 ${L.id} 關完成！</h2>
       <p style="text-align:center">獲得 <b>+${fresh.length * (G.config.levelReward || 1000)}</b> 飛牛幣，米米幫你存進錢包了～</p>
-      ${unlocked.length ? `<div class="box"><b>解鎖手作體驗</b>${unlocked.map(esc).join('、')}</div>` : ''}
+      ${fresh.map(f => `<div class="box"><b>🐿️ 米米小知識${fresh.length > 1 ? `（第 ${f.id} 關）` : ''}</b>${esc(f.learn)}</div>`).join('')}
       ${coupons.length ? `<div class="box"><b>解鎖優惠券</b>${coupons.map(esc).join('、')}</div>` : ''}
       <div class="btns"><button class="btn" id="nc-ok">好耶！</button></div>`, p => $('#nc-ok', p).onclick = closeModal);
   }, 350);
@@ -458,23 +483,43 @@ function checkNewClears(){
 /* =========================================================
    手作 DIY
    ========================================================= */
+// 手作 DIY：用飛牛幣解鎖（價錢在 data.js 的 config.diyPrice），解鎖後到牧場 DIY 教室體驗；不送折價券
+const diyOwned = () => Store.getJSON('diyOwned', []);
+const diyDone = () => Store.getJSON('diyDone', []);
 onEnter.diy = () => {
-  $('#diy-sub').innerHTML = '<div style="text-align:center;font-size:calc(var(--u)*46)">完成關卡，就能解鎖牧場的 DIY 手作折價體驗</div>';
+  const price = G.config.diyPrice || 2500;
+  $('#diy-sub').innerHTML = `<div style="text-align:center;font-size:calc(var(--u)*46)">用 ${price} 飛牛幣解鎖牧場的 DIY 手作體驗</div>`;
+  const own = diyOwned(), done = diyDone();
   $('#diy-list').innerHTML = G.diy.map(d => {
-    const ok = Store.isDone(d.level);
+    const ok = own.includes(d.id), fin = done.includes(d.id);
     return `<div class="paper diy-card tap ${ok ? '' : 'locked'}" data-id="${d.id}">
       <div class="emo">${d.emoji}</div>
       <div><h3>${esc(d.name)}</h3><p>${esc(d.desc)}</p>
-      <div class="state">${ok ? (couponsUsed()[d.id] ? '<span class="tag">✓ 已使用</span>' : '<span class="tag green">已解鎖・點我看折價券</span>') : `🔒 完成第 ${d.level} 關「${esc(G.levels[d.level-1].name)}」解鎖`}</div></div></div>`;
+      <div class="state">${fin ? '<span class="tag green">✓ 已完成</span>' : ok ? '<span class="tag green">已解鎖・點我看怎麼玩</span>' : `🔒 <img src="${A('ic_coin')}" style="width:calc(var(--u)*46);vertical-align:middle"> ${price} 飛牛幣解鎖`}</div></div></div>`;
   }).join('');
-  $$('.diy-card').forEach(c => c.onclick = () => {
-    const d = G.diy.find(x => x.id === c.dataset.id);
-    if(!Store.isDone(d.level)){ sfxBad(); toast(`先完成第 ${d.level} 關喔！`); return; }
-    couponModal({ id:d.id, title:`${d.emoji} ${esc(d.name)}`, sub:'DIY 手作折價體驗券', body:`<p>${esc(d.desc)}</p>`,
-      where:'到牧場 DIY 教室出示這個畫面給服務人員', onDone:() => { if(current === 'diy') renderDiyList(); } });
-  });
-  refreshCouponStatus(G.diy.filter(d => Store.isDone(d.level)).map(d => d.id), () => { if(current === 'diy') renderDiyList(); });
+  $$('.diy-card').forEach(c => c.onclick = () => diyCard(G.diy.find(x => x.id === c.dataset.id)));
 };
+function diyCard(d){
+  const price = G.config.diyPrice || 2500, ok = diyOwned().includes(d.id), fin = diyDone().includes(d.id);
+  if(!ok){
+    const enough = Store.getCoins() >= price;
+    modal(`<h2>${d.emoji} ${esc(d.name)}</h2><p style="text-align:center">${esc(d.desc)}</p>
+      <div class="box"><b>解鎖這個手作體驗</b>需要 ${price} 飛牛幣（你現在有 ${Store.getCoins()} 飛牛幣）</div>
+      <div class="btns"><button class="btn" id="dy-buy" ${enough ? '' : 'disabled'}>${enough ? `用 ${price} 飛牛幣解鎖` : `還差 ${price - Store.getCoins()} 飛牛幣`}</button></div>`,
+    p => { const b = $('#dy-buy', p); if(b) b.onclick = () => {
+      if(!Store.spendCoins(price)){ sfxBad(); toast('飛牛幣不夠喔！'); return; }
+      Store.setJSON('diyOwned', [...new Set([...diyOwned(), d.id])]);
+      renderCoins(true); sfxGood(); toast(`解鎖「${d.name}」！`); closeModal(); renderDiyList(); diyCard(d);
+    }; });
+    return;
+  }
+  modal(`<h2>${d.emoji} ${esc(d.name)}</h2><p style="text-align:center">${esc(d.desc)}</p>
+    <div class="box"><b>怎麼玩</b>到牧場的 DIY 手作教室，跟著老師一步一步做出${esc(d.name)}。</div>
+    <div class="btns">${fin ? '<span class="tag green" style="font-size:calc(var(--u)*48)">✓ 已完成</span>' : '<button class="btn green" id="dy-done">我做完了！</button>'}</div>`,
+  p => { const b = $('#dy-done', p); if(b) b.onclick = () => {
+    Store.setJSON('diyDone', [...new Set([...diyDone(), d.id])]); sfxGood(); closeModal(); renderDiyList();
+  }; });
+}
 function renderDiyList(){ const m = $('#modal').classList.contains('on'); onEnter.diy(); if(m) $('#modal').classList.add('on'); }
 
 /* =========================================================
@@ -891,6 +936,8 @@ const WALL_ANG = {
 const WALL_SX = .86;
 function wallSideOf(it, p){ return p.cell && p.cell.k !== 'floor' ? p.cell.k : (anchorOf(it, p)[0] < RG.TB[0] ? 'L' : 'R'); }
 function wallTransform(side, flip){ return `skewY(${(WALL_ANG[side] * 180 / Math.PI).toFixed(2)}deg) scaleX(${flip ? -WALL_SX : WALL_SX})`; }
+// 已經畫成斜的素材（iso）：掛在「畫的那一面牆」就照原樣，掛到另一面牆就左右翻過來
+function isoTransform(it, side, flip){ return ((side !== it.iso) !== !!flip) ? 'scaleX(-1)' : ''; }
 const kindsOf = it => layerOf(it) === 'wall' ? ['L', 'R'] : ['floor'];
 const furnH = (it, w) => w * UI[it.art][3] / UI[it.art][2];
 const roomItems = () => Store.getJSON('room', []);
@@ -998,8 +1045,8 @@ function drawFurniture(layer, items, onTap){
     // 地毯：把圖轉 45 度再壓扁，看起來就像平鋪在等角的地板上
     // 牆上的家具：整個斜成牆面的方向（虛線框也會跟著斜）
     const isWall = layerOf(it) === 'wall';
-    const tf = isWall ? '' : (layerOf(it) === 'rug' ? 'scaleY(.58) rotate(45deg) ' : '') + (p.flip ? 'scaleX(-1)' : '');
-    if(isWall) f.style.transform = wallTransform(wallSideOf(it, { ...p, w }), p.flip);
+    const tf = isWall ? '' : (layerOf(it) === 'rug' && !it.iso ? 'scaleY(.58) rotate(45deg) ' : '') + (p.flip ? 'scaleX(-1)' : '');
+    if(isWall){ const side = wallSideOf(it, { ...p, w }); f.style.transform = it.iso ? isoTransform(it, side, p.flip) : wallTransform(side, p.flip); }
     f.innerHTML = `<img src="${A(it.art)}" draggable="false" style="${tf ? 'transform:' + tf : ''}">`;
     if(layerOf(it) === 'rug') f.classList.add('rug');
     f.addEventListener('pointerdown', e => onTap ? onTap(e, p, f) : wiggle(f));
@@ -1501,6 +1548,8 @@ function buildDexTabs(){
   });
 }
 onEnter.dex = () => {
+  // 舊存檔：已經收集過的都算領過飛牛幣了
+  if(Store.getJSON('dexPaid', null) === null) Store.setJSON('dexPaid', G.dex.filter(dexHas).map(e => e.id));
   buildDexTabs();
   const photos = dexPhotos(), plant = dexTab === 'plant';
   $('#dex-page').innerHTML = `<div class="dex-head">${plant ? '🌱 牧場植物' : '🐄 牧場動物'}</div>` + G.dex.filter(e => e.tab === dexTab).map(e => {
@@ -1522,10 +1571,25 @@ function dexCard(e){
     <h2>${esc(e.name)}</h2>${ph ? `<div class="sub">${ph.date} 拍照收集</div>` : ''}
     <div class="dex-mimi"><span class="mm"><img src="${A('avatar_face')}" alt=""><img src="${A('avatar_line')}" alt=""></span><p>${esc(e.info)}</p></div>
     <div class="dex-more" id="dc-more"></div>
-    <div class="btns"><button class="btn ghost" id="dc-photo">📷 ${ph ? '換一張照片' : '拍照收集'}</button></div>`,
+    <div class="btns"><button class="btn ghost" id="dc-photo">📷 ${ph ? '換一張照片' : '拍照收集'}</button><button class="btn ghost" id="dc-del">🗑 刪除</button></div>`,
   p => {
     $('#dc-photo', p).onclick = () => { scanFor = e.id; $('#scan-file').click(); };
+    $('#dc-del', p).onclick = () => dexDelete(e);
     fillDexMore(e, $('#dc-more', p));
+  });
+}
+
+// 刪除圖鑑：把照片和收集紀錄拿掉（飛牛幣每種只給一次，刪掉再收集不會重複拿）
+function dexDelete(e){
+  modal(`<h2>刪除「${esc(e.name)}」？</h2><p style="text-align:center">照片和收集紀錄會刪掉，之後可以再拍照收集。<br>（再收集不會重複拿到飛牛幣）</p>
+    <div class="btns"><button class="btn ghost" id="dd-no">取消</button><button class="btn" id="dd-yes" style="background:var(--red);color:#fff">刪除</button></div>`,
+  p => {
+    $('#dd-no', p).onclick = () => dexCard(e);
+    $('#dd-yes', p).onclick = () => {
+      const ph = dexPhotos(); delete ph[e.id]; Store.setJSON('dexPhotos', ph);
+      if(e.butterfly){ const d = Store.getJSON('dex', {}); d.butterfly = (d.butterfly || []).filter(n => n !== e.name); Store.setJSON('dex', d); }
+      closeModal(); beep(300, .1); toast(`已刪除「${e.name}」`); if(current === 'dex') onEnter.dex();
+    };
   });
 }
 
@@ -1695,7 +1759,9 @@ function saveDex(id, thumb){
   const ph = dexPhotos(); ph[id] = { photo:thumb, date:new Date().toLocaleDateString('zh-TW') };
   if(!Store.setJSON('dexPhotos', ph)){ toast('儲存空間不足，照片沒有存到'); return; }
   closeModal(); dexTab = e.tab; if(current !== 'dex') go('dex'); else onEnter.dex();
-  if(!was) gain(G.config.dexReward || 100, `收集到「${e.name}」！`); else toast(`更新了「${e.name}」的照片`);
+  const paid = Store.getJSON('dexPaid', []);
+  if(!was && !paid.includes(id)){ Store.setJSON('dexPaid', [...paid, id]); gain(G.config.dexReward || 100, `收集到「${e.name}」！`); }
+  else toast(was ? `更新了「${e.name}」的照片` : `收集到「${e.name}」！`);
 }
 
 /* =========================================================
@@ -1704,7 +1770,7 @@ function saveDex(id, thumb){
 onEnter.profile = () => {
   renderAvatars();
   const p = profile();
-  $('#prof-name').innerHTML = `<span>${esc(p.name)}</span><span class="badge tap" id="name-edit" style="border-bottom:0;padding:0">✎</span>`;
+  $('#prof-name').innerHTML = `<span>${esc(p.name)}</span><span class="badge tap" id="name-edit">${ICON_PEN}</span>`;
   $('#name-edit').onclick = editName;
   $('#prof-id').textContent = `我的好友 ID：${uid()}`;
   renderAccountBox();
@@ -1902,7 +1968,7 @@ function checkArrive(){
 /* ---- 指南針（讓箭頭指向真實方向） ---- */
 let compassOn = false;
 async function startCompass(){
-  if(!(await askSensors())) return;   // askSensors 在點擊當下就呼叫 requestPermission
+  if(!(await askSensors('orientation'))) return;   // askSensors 在點擊當下就呼叫 requestPermission
   if(compassOn) return; compassOn = true;
   const onOri = e => {
     let h = null;
@@ -2000,7 +2066,7 @@ function navHint(){
   if(t.d <= t.p.radius) return `你已經在「${t.L.area}」了！第 ${t.L.id} 關可以開始囉～`;
   return `第 ${t.L.id} 關「${t.L.area}」在${P.dirName(t.brg)}方約 ${fmtDist(t.d)}，點右下角指南針看地圖！`;
 }
-function renderHomeNav(){ const h = navHint(); if(h && !homeTalked) $('#bubble-text').textContent = h; }
+function renderHomeNav(){ const h = navHint(); if(h && !homeTalked && $('#s-home').classList.contains('talking')) $('#bubble-text').textContent = h; }
 let homeTalked = false;
 
 /* ---- 電腦模擬：網址加 ?debug，在地圖上點一下就把「你」移過去 ---- */

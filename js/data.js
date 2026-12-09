@@ -9,6 +9,7 @@ window.GAME = {
     coinsPerReward: 300,     // 每走滿 stepsPerReward 步可以領多少飛牛幣（100 步 = 300 幣）
     levelReward: 1000,       // 每過一關給多少飛牛幣（各關 levels/*.html 的 CONFIG.reward 也是 1000）
     stepSensitivity: 11.8,   // 計步靈敏度（越小越靈敏，約 11~13）
+    diyPrice: 2500,          // 手作 DIY 每一項用多少飛牛幣解鎖
     dexReward: 100,          // 圖鑑每收集到一種新動物給多少飛牛幣
     staffPin: '2580',        // ★ 服務人員核銷折價券的密碼（只告訴牧場服務人員；改這裡就好）
     autoOpen: true,          // 走進關卡範圍時，自動跳出「關卡開啟」
@@ -23,7 +24,7 @@ window.GAME = {
       play:'轉動手機找出躲在洞裡的兔子，往上滑丟胡蘿蔔，餵飽 3 隻就過關。',
       learn:'兔子天性警覺、喜歡躲在洞裡。親近牠們要「不驚擾、適量餵」。',
       fill:'lv_fill3' },
-    { id:2, file:'levels/level2-lamb.html',      name:'小羊餵奶站',     area:'綿羊區',
+    { id:2, file:'levels/level2-lamb.html',      name:'小羊餵奶站',     area:'綿羊生態區',
       play:'看溫度計，加熱水或冷水把奶調到剛好的溫度，餵飽 3 隻小羊。',
       learn:'小羊喝的奶要溫度剛好，飼育員每天都細心照顧幼畜。',
       fill:'lv_fill1' },
@@ -39,7 +40,7 @@ window.GAME = {
       play:'鏟起牛糞，轉身倒進黑水虻幼蟲飼養箱，看牠們把牛糞變成肥料。',
       learn:'黑水虻幼蟲能分解牛糞，讓廢棄物變成有機肥料（SDGs 12）。',
       fill:'lv_fill2', tint:'sepia(.5) saturate(1.6) hue-rotate(-15deg)' },
-    { id:6, file:'levels/level6-butterfly.html', name:'蝴蝶攝影師',     area:'蝴蝶生態園區',
+    { id:6, file:'levels/level6-butterfly.html', name:'蝴蝶攝影師',     area:'蝴蝶生態區',
       play:'追著在花叢間飛舞的蝴蝶拍照，收集紫斑蝶、樺斑蝶、紋白蝶。',
       learn:'用拍照代替捕捉，認識台灣蝴蝶和蜜源植物（SDGs 15）。',
       fill:'lv_fill2', tint:'hue-rotate(200deg) saturate(.8)' },
@@ -48,22 +49,24 @@ window.GAME = {
   /* ---------- 商店：art 是素材檔名；wearAt 是穿在米米身上的位置（設計稿座標 x,y,寬） ---------- */
   shop: {
     wear: [
-      { id:'w-hood',   name:'乳牛頭套',       price:2100, cat:'hat', art:'wear0', wearAt:[455,1215,360] },
-      { id:'w-tee',    name:'Mooo! T-shirt',  price:2300, cat:'top', art:'wear1', wearAt:[505,1905,260] },
-      { id:'w-bag',    name:'乳牛背包',       price:1900, cat:'acc', art:'wear2', wearAt:[225,1870,200] },
-      { id:'w-suit',   name:'全身乳牛裝',     price:2500, cat:'top', art:'wear3', wearAt:[880,1830,200] },
-      { id:'w-shorts', name:'乳牛短褲',       price:1800, cat:'top', art:'wear4', wearAt:[540,2180,220] },
-      { id:'w-mask',   name:'乳牛眼罩',       price:1100, cat:'acc', art:'wear5', wearAt:[480,1470,320] },
+      // wear3d：穿在 3D 米米身上的位置（模型座標，單位公尺：x 左右, y 高度, z 前後, 寬）
+      { id:'w-hood',   name:'乳牛頭套',       price:2100, cat:'hat', art:'wear0', wearAt:[455,1215,360], wear3d:[-0.1, 1.86, 0.7, 0.62] },
+      { id:'w-tee',    name:'Mooo! T-shirt',  price:2300, cat:'top', art:'wear1', wearAt:[505,1905,260], wear3d:[-0.1, 0.72, 0.75, 0.6] },
+      { id:'w-bag',    name:'乳牛背包',       price:1900, cat:'acc', art:'wear2', wearAt:[225,1870,200], wear3d:[-0.5, 0.7, 0.5, 0.32] },
+      { id:'w-suit',   name:'全身乳牛裝',     price:2500, cat:'top', art:'wear3', wearAt:[880,1830,200], wear3d:[-0.66, 0.24, 0.4, 0.3] },
+      { id:'w-shorts', name:'乳牛短褲',       price:1800, cat:'top', art:'wear4', wearAt:[540,2180,220], wear3d:[-0.1, 0.36, 0.7, 0.5] },
+      { id:'w-mask',   name:'乳牛眼罩',       price:1100, cat:'acc', art:'wear5', wearAt:[480,1470,320], wear3d:[-0.1, 1.53, 0.75, 0.5] },
     ],
     furn: [
       // spot：放進小窩時一開始的位置（設計稿座標：左上角 x, y, 寬）
       // layer：wall 掛在牆上、floor 放在地板、rug 地毯（貼在地板、永遠在最底下）
+      // iso：素材本身已經畫成斜的（等角視角），不用再轉；L／R 是素材畫在左牆還是右牆
       { id:'f-sign',    name:'Moo! 告示牌',   price:2100, art:'furn0', spot:[740, 1060, 270], layer:'wall'  },
-      { id:'f-rug',     name:'乳牛斑紋地毯',  price:2300, art:'furn1', spot:[460, 1540, 200], layer:'rug'   },
+      { id:'f-rug',     name:'Mooo!! 地毯',   price:2300, art:'furn1', spot:[430, 1520, 300], layer:'rug', iso:true },
       { id:'f-milk',    name:'鮮奶瓶擺飾',    price:1900, art:'furn2', spot:[700, 1300, 125], layer:'floor' },
-      { id:'f-curtain', name:'乳牛窗簾',      price:2500, art:'furn3', spot:[160, 1110, 270], layer:'wall'  },
-      { id:'f-pillow',  name:'乳牛抱枕',      price:1800, art:'furn4', spot:[300, 1390, 220], layer:'floor' },
-      { id:'f-frame',   name:'飛牛畫框',      price:1100, art:'furn5', spot:[420, 1010, 190], layer:'wall'  },
+      { id:'f-curtain', name:'乳牛窗簾',      price:2500, art:'furn3', spot:[200, 1000, 190], layer:'wall', iso:'L' },
+      { id:'f-pillow',  name:'乳牛沙發',      price:1800, art:'furn4', spot:[560, 1250, 260], layer:'floor' },
+      { id:'f-frame',   name:'牛牛掛畫',      price:1100, art:'furn5', spot:[820, 1060, 190], layer:'wall', iso:'R' },
       // 牆壁、地板：買了可以換掉小窩的牆面和地面（圖案畫在 app.js 的 ROOM_STYLES，style 對應那裡的名字）
       { id:'wp-cowspot', name:'乳牛斑點壁紙',   price:1000, kind:'wall',  style:'cowspot' },
       { id:'wp-pasture', name:'牧場草原壁紙',   price:1000, kind:'wall',  style:'pasture' },
@@ -132,7 +135,7 @@ window.GAME = {
     { id:'c-milk',  name:'免費鮮奶兌換', desc:'兌換飛牛鮮奶一瓶', need:6 },
   ],
 
-  /* ---------- 手作 DIY（level：完成哪一關解鎖） ---------- */
+  /* ---------- 手作 DIY（用 config.diyPrice 飛牛幣解鎖；level 已不使用） ---------- */
   diy: [
     { id:'d-pudding',  name:'香草烤布丁',  emoji:'🍮', level:2, desc:'用新鮮牛奶和雞蛋，烤出香濃滑順的布丁。' },
     { id:'d-cake',     name:'牛奶雞蛋糕',  emoji:'🧁', level:3, desc:'親手把麵糊倒進模具，烤出牛奶香的雞蛋糕。' },
@@ -146,15 +149,8 @@ window.GAME = {
   chatBlock: ['笨蛋', '白痴', '白癡', '去死', '智障', '幹'],
   chatDemoReplies: ['哞～你好呀！', '我剛剛去餵小羊了 🐑', '你的小窩佈置得怎麼樣了？', '一起去找蝴蝶吧！🦋', '飛牛牧場的鮮奶超好喝 🥛', '哈哈哈 😆'],
 
-  /* ---------- 示範好友：不用登入也會出現在好友列表，可以進去看小窩（展示用，不要可以整段刪掉） ---------- */
-  demoFriends: [
-    { friendId:'demo-ahmoo', name:'牧場小幫手阿哞', color:'#7f9f63', frame:2, done:6,
-      replies:['哞～我是阿哞！', '今天的牧草特別香 🌾', '記得去擠ㄋㄟㄋㄟ喔！', '你看過蝴蝶園了嗎？🦋', '牛媽媽說你好～ 🐄'],
-      room:[ { id:'f-rug', x:430, y:1560, w:230 }, { id:'f-pillow', x:470, y:1500, w:170 }, { id:'f-milk', x:760, y:1380, w:100 },
-             { id:'f-sign', x:790, y:1090, w:220 }, { id:'f-frame', x:330, y:1080, w:150 }, { id:'f-curtain', x:150, y:1200, w:200 } ] },
-    { friendId:'demo-xiaoyang', name:'小羊咩咩', color:'#8fb3c4', frame:0, done:3,
-      room:[ { id:'f-pillow', x:650, y:1520, w:190, flip:true }, { id:'f-frame', x:880, y:1180, w:150 }, { id:'f-milk', x:420, y:1440, w:90 } ] },
-  ],
+  /* ---------- 示範好友：已移除，好友和聊天室只顯示真的好友 ---------- */
+  demoFriends: [],
 
   /* ---------- 頭像底色 ---------- */
   avatarColors: ['#c2611f','#d9883a','#e0a94a','#a9b56a','#7f9f63','#8fb3c4','#b58ab0','#d27a74','#9c7b5b'],
@@ -166,6 +162,6 @@ window.GAME = {
     '行走到一定的步數可賺取飛牛幣。',
     '飛牛幣可以到商店買衣服和家具，佈置你的小窩！',
     '看到動物時，打開圖鑑「掃描」牠，就能收集起來！',
-    '完成關卡可以解鎖牧場的 DIY 手作體驗喔！',
+    '存飛牛幣可以解鎖牧場的 DIY 手作體驗喔！',
   ],
 };
